@@ -1,0 +1,2701 @@
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>GATE RUSH</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg%20xmlns="http://www.w3.org/2000/svg"%20viewBox="0%200%20512%20512">%20<rect%20width="512"%20height="512"%20rx="112"%20fill="#0b0620"/>%20<g%20fill="#3df5d0">%20<rect%20x="86"%20y="66"%20width="40"%20height="212"%20rx="20"/>%20<rect%20x="386"%20y="66"%20width="40"%20height="212"%20rx="20"/>%20<rect%20x="86"%20y="66"%20width="340"%20height="38"%20rx="19"/>%20</g>%20<g%20stroke="#5ad7ff"%20stroke-width="48"%20stroke-linecap="round">%20<line%20x1="188"%20y1="118"%20x2="324"%20y2="254"/><line%20x1="324"%20y1="118"%20x2="188"%20y2="254"/>%20</g>%20<g%20fill="#ffc46b">%20<circle%20cx="164"%20cy="346"%20r="26"/><circle%20cx="256"%20cy="346"%20r="26"/><circle%20cx="348"%20cy="346"%20r="26"/>%20<circle%20cx="64"%20cy="430"%20r="31"/><circle%20cx="160"%20cy="430"%20r="31"/><circle%20cx="256"%20cy="430"%20r="31"/>%20<circle%20cx="352"%20cy="430"%20r="31"/><circle%20cx="448"%20cy="430"%20r="31"/>%20</g>%20</svg>">
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg%20xmlns="http://www.w3.org/2000/svg"%20viewBox="0%200%20512%20512">%20<rect%20width="512"%20height="512"%20rx="112"%20fill="#0b0620"/>%20<g%20fill="#3df5d0">%20<rect%20x="86"%20y="66"%20width="40"%20height="212"%20rx="20"/>%20<rect%20x="386"%20y="66"%20width="40"%20height="212"%20rx="20"/>%20<rect%20x="86"%20y="66"%20width="340"%20height="38"%20rx="19"/>%20</g>%20<g%20stroke="#5ad7ff"%20stroke-width="48"%20stroke-linecap="round">%20<line%20x1="188"%20y1="118"%20x2="324"%20y2="254"/><line%20x1="324"%20y1="118"%20x2="188"%20y2="254"/>%20</g>%20<g%20fill="#ffc46b">%20<circle%20cx="164"%20cy="346"%20r="26"/><circle%20cx="256"%20cy="346"%20r="26"/><circle%20cx="348"%20cy="346"%20r="26"/>%20<circle%20cx="64"%20cy="430"%20r="31"/><circle%20cx="160"%20cy="430"%20r="31"/><circle%20cx="256"%20cy="430"%20r="31"/>%20<circle%20cx="352"%20cy="430"%20r="31"/><circle%20cx="448"%20cy="430"%20r="31"/>%20</g>%20</svg>">
+<meta name="theme-color" content="#0b0620">
+<style>
+  :root{
+    --void:#0b0620;
+    --deep:#150a35;
+    --cyan:#3df5d0;
+    --ice:#5ad7ff;
+    --magenta:#ff2e88;
+    --amber:#ffc46b;
+    --bone:#f4eefe;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:"Helvetica Neue",Inter,system-ui,-apple-system,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;overflow:hidden;background:var(--void);}
+  body{font-family:var(--sans);color:var(--bone);-webkit-user-select:none;user-select:none;touch-action:none;}
+  #stage{position:fixed;inset:0;}
+  canvas{display:block;width:100%;height:100%;}
+
+  /* ---------- HUD ---------- */
+  #hud{position:fixed;inset:0;pointer-events:none;}
+
+  .rail{position:absolute;top:0;left:0;right:0;padding:14px 16px 0;display:flex;align-items:flex-start;gap:12px;}
+  .chip{
+    font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(244,238,254,.5);border:1px solid rgba(244,238,254,.16);
+    padding:6px 10px 5px;border-radius:2px;white-space:nowrap;
+  }
+  .chip b{color:var(--bone);font-weight:600;letter-spacing:.1em;}
+
+  #track{flex:1;height:3px;margin-top:12px;background:rgba(244,238,254,.13);position:relative;overflow:hidden;}
+  #trackFill{position:absolute;inset:0 100% 0 0;background:linear-gradient(90deg,var(--ice),var(--cyan));transition:right .12s linear;}
+  #trackFlag{position:absolute;right:0;top:-5px;width:2px;height:13px;background:var(--amber);box-shadow:0 0 8px var(--amber);}
+  .chip.zone{color:rgba(244,238,254,.72);letter-spacing:.16em;transition:color .5s;}
+  @media (max-width:560px){ .chip.zone{display:none;} }
+  .chip.coin{color:var(--amber);border-color:rgba(255,196,107,.32);display:flex;align-items:center;gap:7px;}
+  .chip.coin b{color:var(--amber);font-size:12px;}
+  .chip.coin i{font-style:normal;font-size:11px;color:rgba(61,245,208,.95);letter-spacing:.02em;
+    display:none;text-shadow:0 0 10px rgba(61,245,208,.5);}
+  .chip.coin i.on{display:inline;}
+  .chip.coin.bump{animation:coinbump .34s cubic-bezier(.2,1.5,.4,1);}
+  @keyframes coinbump{0%{transform:scale(1);}38%{transform:scale(1.18);border-color:var(--amber);}100%{transform:scale(1);}}
+  .cico{width:11px;height:11px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 10px rgba(255,196,107,.8),inset -2px -2px 0 rgba(150,90,10,.45);flex:none;}
+  .coinfloat{
+    position:absolute;font-family:var(--mono);font-weight:700;font-size:34px;letter-spacing:-.02em;
+    color:var(--amber);text-shadow:0 0 26px rgba(255,196,107,.85);
+    transform:translate(-50%,-50%);pointer-events:none;animation:rise 1.25s ease-out forwards;
+    display:flex;align-items:center;gap:9px;white-space:nowrap;
+  }
+  .coinfloat .cico{width:22px;height:22px;box-shadow:0 0 16px rgba(255,196,107,.9),inset -4px -4px 0 rgba(150,90,10,.45);}
+  .payline{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--amber);margin-top:14px;display:flex;align-items:center;justify-content:center;gap:9px;}
+  .bankrow{display:flex;align-items:center;justify-content:center;gap:9px;margin:2px 0 14px;
+    font-family:var(--mono);font-size:20px;font-weight:700;color:var(--amber);letter-spacing:-.02em;}
+  .banklbl{font-size:10px;font-weight:400;letter-spacing:.34em;text-transform:uppercase;
+    color:rgba(244,238,254,.4);padding-top:2px;}
+  #runlog{margin:0 0 4px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;
+    color:rgba(244,238,254,.34);line-height:1.85;text-transform:uppercase;}
+  #runlog .r{display:flex;justify-content:space-between;gap:14px;}
+  #runlog .r span:last-child{color:rgba(255,196,107,.65);}
+  #runlog .r.win span:first-child{color:var(--cyan);}
+  #savenote{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+    color:rgba(244,238,254,.26);margin-top:10px;line-height:1.7;}
+  #runlog .hdr{letter-spacing:.34em;color:rgba(244,238,254,.22);
+    border-bottom:1px solid rgba(244,238,254,.1);padding-bottom:5px;margin-bottom:5px;}
+  .chip.coin.risk{border-color:rgba(255,196,107,.5);}
+  .card.wide{width:min(520px,92vw);max-height:86vh;padding:26px 22px 20px;}
+  .card.wide.on{display:flex;flex-direction:column;}
+  .shoptop{flex:none;}
+  #shopNote{
+    display:none;flex:none;margin:14px 0 -4px;padding:8px 10px;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ice);border:1px solid rgba(90,215,255,.28);background:rgba(90,215,255,.07);
+  }
+  #shopNote.on{display:block;}
+  #fbBody{flex:1;overflow-y:auto;margin:14px 0 4px;text-align:left;}
+  .fbcats{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+  .fbcat{
+    cursor:pointer;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(244,238,254,.55);background:none;border:1px solid rgba(244,238,254,.18);
+    padding:7px 12px;border-radius:2px;transition:all .18s;
+  }
+  .fbcat:hover{color:var(--bone);border-color:rgba(90,215,255,.5);}
+  .fbcat.on{color:var(--void);background:var(--cyan);border-color:var(--cyan);font-weight:700;}
+  .fbcat:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  #fbText{
+    width:100%;background:rgba(11,6,32,.7);border:1px solid rgba(244,238,254,.18);
+    color:var(--bone);font-family:var(--sans);font-size:13.5px;line-height:1.6;
+    padding:12px;border-radius:2px;outline:none;resize:vertical;transition:border-color .2s;
+  }
+  #fbText:focus{border-color:rgba(61,245,208,.6);}
+  #fbText::placeholder{color:rgba(244,238,254,.3);}
+  .fbchk{display:flex;align-items:center;gap:8px;margin-top:11px;cursor:pointer;
+    font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+    color:rgba(244,238,254,.5);}
+  .fbchk input{accent-color:var(--cyan);width:14px;height:14px;cursor:pointer;}
+  #fbDiagText{
+    display:none;margin-top:9px;padding:9px 10px;white-space:pre-wrap;word-break:break-word;
+    font-family:var(--mono);font-size:9.5px;line-height:1.7;color:rgba(244,238,254,.42);
+    background:rgba(11,6,32,.6);border:1px solid rgba(244,238,254,.1);
+  }
+  #fbDiagText.on{display:block;}
+  #fbMsg{flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    min-height:15px;margin-top:10px;opacity:0;transition:opacity .2s;}
+  #fbMsg.on{opacity:1;}
+  #fbMsg.good{color:var(--cyan);}
+  #fbMsg.bad{color:var(--magenta);}
+  .fblink{
+    display:block;width:100%;margin-top:12px;cursor:pointer;background:none;border:0;
+    font-family:var(--mono);font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(244,238,254,.38);text-decoration:underline;text-underline-offset:4px;
+    transition:color .2s;
+  }
+  .fblink:hover{color:var(--cyan);}
+  .redeem{flex:none;display:flex;gap:8px;margin:16px 0 0;}
+  .redeem input{
+    flex:1;min-width:0;background:rgba(11,6,32,.7);border:1px solid rgba(244,238,254,.18);
+    color:var(--bone);font-family:var(--mono);font-size:12px;letter-spacing:.16em;
+    text-transform:uppercase;padding:11px 12px;border-radius:2px;outline:none;
+    transition:border-color .2s;
+  }
+  .redeem input::placeholder{color:rgba(244,238,254,.28);letter-spacing:.16em;}
+  .redeem input:focus{border-color:rgba(61,245,208,.6);}
+  .redeem button{
+    flex:none;cursor:pointer;font-family:var(--mono);font-size:11px;font-weight:700;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--void);background:var(--cyan);
+    border:0;padding:11px 16px;border-radius:2px;transition:transform .12s,filter .2s;
+  }
+  .redeem button:hover{transform:translateY(-1px);filter:brightness(1.08);}
+  .redeem button:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  #codeMsg{
+    flex:none;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+    min-height:15px;margin-top:9px;opacity:0;transition:opacity .2s;
+  }
+  #codeMsg.on{opacity:1;}
+  #codeMsg.good{color:var(--cyan);}
+  #codeMsg.bad{color:var(--magenta);}
+  #shopList{
+    flex:1;overflow-y:auto;margin:18px 0 16px;text-align:left;
+    -webkit-overflow-scrolling:touch;scrollbar-width:thin;
+  }
+  #shopList::-webkit-scrollbar{width:5px;}
+  #shopList::-webkit-scrollbar-thumb{background:rgba(90,215,255,.3);}
+  .ucat{
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.38em;text-transform:uppercase;
+    color:var(--cyan);margin:18px 0 2px;padding-bottom:7px;
+    border-bottom:1px solid rgba(61,245,208,.28);
+  }
+  .ucat:first-child{margin-top:4px;}
+  .ucat span:last-child{color:rgba(244,238,254,.35);letter-spacing:.14em;}
+  .urow{padding:13px 0;border-bottom:1px solid rgba(244,238,254,.09);}
+  .urow:last-child{border-bottom:0;}
+  .uhead{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .uname{font-family:var(--sans);font-weight:700;font-size:15px;letter-spacing:-.01em;}
+  .upips{display:flex;gap:4px;flex:none;}
+  .upips i{width:13px;height:4px;background:rgba(244,238,254,.16);border-radius:1px;}
+  .upips i.f{background:var(--cyan);box-shadow:0 0 7px rgba(61,245,208,.75);}
+  .ublurb{font-size:12px;line-height:1.55;color:rgba(244,238,254,.5);margin:5px 0 9px;}
+  .ufoot{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .ustat{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:rgba(244,238,254,.62);}
+  .ustat em{font-style:normal;color:var(--cyan);}
+  .ubuy{
+    flex:none;display:flex;align-items:center;gap:7px;cursor:pointer;
+    font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.04em;
+    color:var(--void);background:var(--amber);border:0;padding:8px 13px;border-radius:2px;
+    transition:transform .12s,filter .2s;
+  }
+  .ubuy:hover{transform:translateY(-1px);filter:brightness(1.1);}
+  .ubuy:focus-visible{outline:2px solid var(--cyan);outline-offset:2px;}
+  .ubuy .cico{width:10px;height:10px;box-shadow:none;background:rgba(11,6,32,.55);}
+  .ubuy.no{background:rgba(244,238,254,.1);color:rgba(244,238,254,.4);cursor:not-allowed;}
+  .ubuy.no .cico{background:rgba(244,238,254,.3);}
+  .ubuy.shakeno{animation:shakeno .32s;}
+  @keyframes shakeno{25%{transform:translateX(-5px);}50%{transform:translateX(5px);}75%{transform:translateX(-3px);}}
+  .umax{font-family:var(--mono);font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);}
+  #shieldRow{
+    position:absolute;left:50%;top:150px;transform:translateX(-50%);
+    display:flex;gap:6px;pointer-events:none;
+  }
+  #shieldRow i{
+    width:9px;height:13px;background:var(--ice);opacity:.9;
+    clip-path:polygon(50% 0,100% 22%,100% 62%,50% 100%,0 62%,0 22%);
+    box-shadow:0 0 9px rgba(90,215,255,.8);
+  }
+  #shieldRow i.spent{background:rgba(244,238,254,.16);box-shadow:none;}
+  #btnShield{
+    position:absolute;pointer-events:auto;cursor:pointer;
+    right:calc(16px + env(safe-area-inset-right,0px));
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    width:78px;height:78px;display:none;place-items:center;
+    background:rgba(11,6,32,.72);border:2px solid rgba(90,215,255,.28);border-radius:50%;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:.45;
+    transition:transform .12s,border-color .25s,box-shadow .25s,opacity .25s;
+  }
+  #btnShield.on{display:grid;}
+  #btnShield.ready{opacity:1;border-color:rgba(90,215,255,.75);
+    box-shadow:0 0 28px rgba(90,215,255,.35),0 6px 20px rgba(0,0,0,.45);}
+  #btnShield.active{opacity:1;border-color:var(--cyan);
+    box-shadow:0 0 38px rgba(61,245,208,.55),0 6px 20px rgba(0,0,0,.45);}
+  #btnShield:active{transform:scale(.92);}
+  #btnShield:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  #btnShield svg{width:34px;height:34px;}
+  #btnShield svg path{fill:none;stroke:var(--ice);stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round;}
+  #btnShield.active svg path{stroke:var(--cyan);}
+  #btnShield .n{
+    position:absolute;bottom:9px;right:12px;font-family:var(--mono);font-size:12px;
+    font-weight:700;color:var(--ice);text-shadow:0 0 8px rgba(90,215,255,.9);pointer-events:none;
+  }
+  #btnShield.active .n{color:var(--cyan);}
+  /* not yet purchased: visible but clearly inert, so the ability is discoverable */
+  #btnShield.locked{opacity:.28;border-color:rgba(244,238,254,.2);box-shadow:none;}
+  #btnShield.locked svg path{stroke:rgba(244,238,254,.55);}
+  #shieldRow.up i{background:var(--cyan);box-shadow:0 0 14px rgba(61,245,208,.9);}
+  @media (max-width:380px){
+    #btnShield{width:66px;height:66px;}
+    #btnShield svg{width:29px;height:29px;}
+  }
+  #btnArmoury{
+    position:absolute;pointer-events:auto;cursor:pointer;
+    right:calc(16px + env(safe-area-inset-right,0px));
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    width:78px;height:78px;display:none;place-items:center;
+    background:rgba(11,6,32,.72);border:2px solid rgba(255,196,107,.55);border-radius:50%;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 0 26px rgba(255,196,107,.28),0 6px 20px rgba(0,0,0,.45);
+    transition:transform .12s,border-color .2s,background .2s,box-shadow .2s;
+  }
+  #btnArmoury.on{display:grid;}
+  /* during a run it sits top-left, under the chip rail, and smaller so it
+     doesn't crowd the road or overlap the runner tally */
+  #btnArmoury.inrun{
+    right:auto;bottom:auto;
+    left:calc(16px + env(safe-area-inset-left,0px));
+    top:calc(56px + env(safe-area-inset-top,0px));
+    width:56px;height:56px;border-width:1px;
+    box-shadow:0 0 18px rgba(255,196,107,.22),0 4px 14px rgba(0,0,0,.4);
+  }
+  #btnArmoury.inrun svg{width:26px;height:26px;}
+  #btnArmoury.inrun::after{width:9px;height:9px;top:4px;right:4px;}
+  @media (max-width:380px){
+    #btnArmoury.inrun{width:50px;height:50px;}
+    #btnArmoury.inrun svg{width:23px;height:23px;}
+  }
+  #btnArmoury:active{transform:scale(.92);background:rgba(11,6,32,.9);}
+  #btnArmoury:hover{border-color:rgba(255,196,107,.85);box-shadow:0 0 34px rgba(255,196,107,.42),0 6px 20px rgba(0,0,0,.45);}
+  #btnArmoury:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;}
+  #btnArmoury svg{width:34px;height:34px;filter:drop-shadow(0 0 8px rgba(255,196,107,.6));}
+  #btnArmoury svg path{fill:none;stroke:var(--amber);stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;}
+  #btnArmoury svg path.ar{stroke-width:2.1;}
+  #btnArmoury.can::after{
+    content:'';position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;
+    background:var(--cyan);box-shadow:0 0 10px rgba(61,245,208,.9);
+    animation:pip 1.5s ease-in-out infinite;
+  }
+  @keyframes pip{50%{opacity:.35;}}
+  @media (max-width:380px){
+    #btnArmoury{width:66px;height:66px;}
+    #btnArmoury svg{width:29px;height:29px;}
+  }
+  #btnPause{
+    position:absolute;pointer-events:auto;cursor:pointer;
+    right:calc(106px + env(safe-area-inset-right,0px));
+    bottom:calc(18px + env(safe-area-inset-bottom,0px));
+    width:78px;height:78px;display:none;place-items:center;
+    background:rgba(11,6,32,.72);border:2px solid rgba(90,215,255,.55);border-radius:50%;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:0 0 26px rgba(90,215,255,.3),0 6px 20px rgba(0,0,0,.45);
+    transition:transform .12s,border-color .2s,background .2s,box-shadow .2s;
+  }
+  #btnPause.on{display:grid;}
+  #btnPause:active{transform:scale(.92);background:rgba(11,6,32,.85);}
+  #btnPause:hover{border-color:rgba(90,215,255,.6);}
+  #btnPause:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  /* two bars while running */
+  #btnPause .ic{
+    width:24px;height:28px;display:block;position:relative;
+    border-left:8px solid var(--ice);border-right:8px solid var(--ice);
+    box-sizing:border-box;filter:drop-shadow(0 0 9px rgba(90,215,255,.75));
+  }
+  /* a play triangle while paused */
+  #btnPause.paused .ic{
+    width:0;height:0;border:none;margin-left:7px;
+    border-top:15px solid transparent;border-bottom:15px solid transparent;
+    border-left:26px solid var(--cyan);
+    filter:drop-shadow(0 0 11px rgba(61,245,208,.85));
+  }
+  #btnPause.paused{border-color:rgba(61,245,208,.8);background:rgba(11,6,32,.92);
+    box-shadow:0 0 34px rgba(61,245,208,.4),0 6px 20px rgba(0,0,0,.45);}
+  /* a touch smaller on very narrow screens so it never crowds the road */
+  @media (max-width:380px){
+    #btnPause{width:66px;height:66px;right:calc(92px + env(safe-area-inset-right,0px));}
+    #btnPause .ic{width:20px;height:24px;border-left-width:7px;border-right-width:7px;}
+    #btnPause.paused .ic{border-top-width:13px;border-bottom-width:13px;border-left-width:22px;}
+  }
+  #cardPause{border-color:rgba(90,215,255,.4);box-shadow:0 0 90px rgba(90,215,255,.14),inset 0 1px 0 rgba(244,238,254,.07);}
+  #cardPause h1{font-size:38px;}
+  .chip.mute{pointer-events:auto;cursor:pointer;background:none;font-family:var(--mono);
+    transition:color .15s,border-color .15s;}
+  .chip.mute:hover{color:var(--bone);border-color:rgba(90,215,255,.5);}
+  .chip.mute:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
+  .chip.mute.off{color:rgba(244,238,254,.25);border-color:rgba(244,238,254,.1);}
+  #trackTicks{position:absolute;inset:0;display:flex;pointer-events:none;}
+  #trackTicks i{flex:1;border-right:1px solid rgba(11,6,32,.85);}
+  #trackTicks i:last-child{border-right:0;}
+
+  /* the signature readout */
+  #tally{
+    position:absolute;left:50%;top:52px;transform:translateX(-50%);
+    text-align:center;
+  }
+  #tallyNum{
+    font-family:var(--mono);font-weight:700;font-size:74px;line-height:.86;
+    letter-spacing:-.05em;color:var(--bone);
+    text-shadow:0 0 34px rgba(90,215,255,.55),0 0 90px rgba(61,245,208,.28);
+    transition:transform .09s cubic-bezier(.2,1.6,.4,1);
+  }
+  #tallyNum.pop{transform:scale(1.34);}
+  #tallyNum.hurt{color:var(--magenta);text-shadow:0 0 40px rgba(255,46,136,.7);}
+  #tallyLabel{
+    font-family:var(--mono);font-size:10px;letter-spacing:.42em;text-transform:uppercase;
+    color:rgba(244,238,254,.42);margin-top:5px;padding-left:.42em;
+  }
+  /* ghost trail left behind by a multiply */
+  .ghost{
+    position:absolute;left:50%;top:52px;transform:translateX(-50%);
+    font-family:var(--mono);font-weight:700;font-size:74px;line-height:.86;letter-spacing:-.05em;
+    color:var(--cyan);opacity:.5;pointer-events:none;
+    animation:ghost .55s ease-out forwards;
+  }
+  @keyframes ghost{to{opacity:0;transform:translateX(-50%) scale(2.1);filter:blur(7px);}}
+
+  .float{
+    position:absolute;font-family:var(--mono);font-weight:700;font-size:30px;letter-spacing:-.02em;
+    transform:translate(-50%,-50%);pointer-events:none;animation:rise .8s ease-out forwards;
+    text-shadow:0 0 22px currentColor;
+  }
+  @keyframes rise{to{opacity:0;transform:translate(-50%,-190%);}}
+
+  /* boss bar */
+  #boss{position:absolute;left:50%;top:26px;transform:translateX(-50%);width:min(460px,74vw);opacity:0;transition:opacity .3s;}
+  #boss.on{opacity:1;}
+  #bossName{font-family:var(--mono);font-size:10px;letter-spacing:.4em;text-transform:uppercase;
+    color:var(--wall,var(--magenta));margin-bottom:7px;text-align:center;transition:color .3s;}
+  #bossTrack{height:8px;background:var(--wall-dim,rgba(255,46,136,.14));
+    border:1px solid var(--wall-edge,rgba(255,46,136,.35));transition:background .3s,border-color .3s;}
+  #bossFill{height:100%;transition:width .08s linear,background .3s;
+    background:linear-gradient(90deg,var(--wall,var(--magenta)),var(--wall-lit,#ff8ac0));}
+
+  /* ---------- Panels ---------- */
+  #panels{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;}
+  .card{
+    pointer-events:auto;width:min(400px,88vw);padding:34px 30px 28px;
+    background:linear-gradient(170deg,rgba(21,10,53,.94),rgba(11,6,32,.97));
+    border:1px solid rgba(90,215,255,.22);
+    box-shadow:0 0 90px rgba(61,245,208,.1),inset 0 1px 0 rgba(244,238,254,.07);
+    text-align:center;display:none;
+  }
+  .card.on{display:block;animation:cardIn .3s cubic-bezier(.2,.9,.3,1);}
+  @keyframes cardIn{from{opacity:0;transform:translateY(14px);}}
+  .eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.46em;text-transform:uppercase;color:var(--cyan);padding-left:.46em;}
+  h1{
+    font-family:var(--sans);font-weight:800;font-size:46px;line-height:.92;letter-spacing:-.045em;
+    margin:14px 0 6px;text-transform:uppercase;
+  }
+  h1 span{
+    background:linear-gradient(100deg,var(--ice),var(--cyan) 55%,var(--amber));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{font-size:14px;line-height:1.6;color:rgba(244,238,254,.66);margin:12px auto 22px;max-width:31ch;}
+  .lede em{color:var(--cyan);font-style:normal;font-family:var(--mono);}
+  .big{font-family:var(--mono);font-weight:700;font-size:66px;letter-spacing:-.05em;line-height:1;margin:16px 0 2px;}
+  .sub{font-family:var(--mono);font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(244,238,254,.45);}
+  .btn{
+    pointer-events:auto;display:block;width:100%;margin-top:24px;padding:15px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.3em;text-transform:uppercase;font-weight:700;
+    color:var(--void);background:var(--cyan);border:0;cursor:pointer;
+    transition:transform .12s,box-shadow .2s;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(61,245,208,.35);}
+  .btn:focus-visible{outline:2px solid var(--amber);outline-offset:3px;}
+  .btn.ghostbtn{background:transparent;color:rgba(244,238,254,.6);border:1px solid rgba(244,238,254,.2);margin-top:9px;}
+  .hint{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:rgba(244,238,254,.32);margin-top:16px;line-height:1.9;text-transform:uppercase;}
+
+  #flash{
+    position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);
+    font-family:var(--mono);font-weight:700;font-size:26px;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--cyan);text-shadow:0 0 30px rgba(61,245,208,.7);
+    opacity:0;pointer-events:none;white-space:nowrap;text-align:center;
+  }
+  #flash.go{animation:flash 1.5s ease-out forwards;}
+  @keyframes flash{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.8);}
+    14%{opacity:1;transform:translate(-50%,-50%) scale(1);}
+    72%{opacity:1;}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(1.05);}
+  }
+  #swipe{
+    position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+    font-family:var(--mono);font-size:10px;letter-spacing:.34em;text-transform:uppercase;
+    color:rgba(244,238,254,.3);opacity:0;transition:opacity .4s;
+  }
+  #swipe.on{opacity:1;}
+  @media (max-width:520px){ #tallyNum{font-size:58px;} h1{font-size:38px;} }
+
+  /* ---------- title screen: full-bleed over the live 3D backdrop ---------- */
+  #cardStart{
+    position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+    border:0;box-shadow:none;border-radius:0;
+    /* a scrim rather than a panel, so the track keeps drifting behind it */
+    background:
+      radial-gradient(ellipse 120% 80% at 50% 42%, rgba(61,245,208,.10), transparent 62%),
+      linear-gradient(180deg, rgba(11,6,32,.86) 0%, rgba(11,6,32,.90) 45%, rgba(11,6,32,.97) 100%);
+    -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+    overflow-y:auto;overscroll-behavior:contain;
+    padding:clamp(28px,5vh,64px) clamp(20px,5vw,40px);
+    padding-top:calc(clamp(28px,5vh,64px) + env(safe-area-inset-top,0px));
+    padding-bottom:calc(clamp(28px,5vh,64px) + env(safe-area-inset-bottom,0px));
+  }
+  /* id+class outranks .card.on, so this wins the display rule */
+  #cardStart.on{
+    display:flex;flex-direction:column;align-items:center;
+    animation:titleIn .45s cubic-bezier(.2,.9,.3,1);
+  }
+  #cardStart > *:first-child{margin-top:auto;}
+  #cardStart > *:last-child{margin-bottom:auto;}
+  @keyframes titleIn{from{opacity:0;}}
+  /* content column stays readable even on an ultrawide monitor */
+  #cardStart > *{width:min(560px,92vw);margin-left:auto;margin-right:auto;flex:none;}
+  #cardStart .eyebrow{font-size:clamp(10px,1.5vw,12px);letter-spacing:.5em;padding-left:.5em;}
+  #cardStart h1{
+    font-size:clamp(62px,17vw,150px);
+    line-height:.82;letter-spacing:-.06em;
+    margin:clamp(12px,2vh,20px) 0 clamp(6px,1vh,10px);
+    filter:drop-shadow(0 0 60px rgba(61,245,208,.34));
+  }
+  #cardStart .lede{
+    font-size:clamp(13px,1.9vw,16px);line-height:1.65;max-width:34ch;
+    margin:clamp(12px,2vw,18px) auto clamp(18px,3vw,26px);
+  }
+  #cardStart .bankrow{font-size:clamp(20px,3.4vw,28px);margin:2px 0 clamp(12px,2vw,18px);}
+  #cardStart .bankrow .cico{width:clamp(11px,1.8vw,15px);height:clamp(11px,1.8vw,15px);}
+  #cardStart .btn{
+    padding:clamp(15px,2.4vw,19px);
+    font-size:clamp(12px,1.6vw,14px);letter-spacing:.32em;
+    margin-top:clamp(16px,2.6vw,22px);
+  }
+  #cardStart .btn.ghostbtn{padding:clamp(12px,1.9vw,15px);font-size:clamp(10px,1.3vw,12px);margin-top:10px;}
+  #cardStart .hint{font-size:clamp(10px,1.3vw,11.5px);line-height:2;margin-top:clamp(16px,2.4vw,22px);}
+  /* the ledger shouldn't push the wordmark off a short screen */
+  #cardStart #runlog{max-height:clamp(96px,17vh,150px);overflow-y:auto;
+    font-size:clamp(10px,1.3vw,11px);}
+  #cardStart #runlog::-webkit-scrollbar{width:4px;}
+  #cardStart #runlog::-webkit-scrollbar-thumb{background:rgba(90,215,255,.28);}
+  #cardStart #savenote{font-size:clamp(9px,1.1vw,10px);}
+  /* very short windows: pull the wordmark back so the buttons stay reachable */
+  @media (max-height:800px){
+    #cardStart h1{font-size:clamp(52px,12vw,96px);}
+    #cardStart #runlog{max-height:clamp(80px,12vh,110px);}
+  }
+  @media (max-height:620px){
+    #cardStart h1{font-size:clamp(42px,9vw,64px);}
+    #cardStart .lede{margin-bottom:10px;}
+    #cardStart #runlog{max-height:72px;}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+</style>
+
+<div id="stage"><canvas id="c"></canvas></div>
+
+<div id="hud">
+  <div class="rail">
+    <div class="chip">Wall <b id="lvl">01</b></div>
+    <div class="chip zone" id="zoneChip">Neon Flats</div>
+    <div id="track"><div id="trackFill"></div><div id="trackTicks"></div><div id="trackFlag"></div></div>
+    <div class="chip coin" id="coinChip"><span class="cico"></span><b id="coins">0</b><i id="carry"></i></div>
+    <div class="chip">Peak <b id="best">0</b></div>
+    <button class="chip mute" id="btnMute" aria-label="Toggle sound">SOUND <b>ON</b></button>
+  </div>
+
+  <div id="boss">
+    <div id="bossName">The Wall</div>
+    <div id="bossTrack"><div id="bossFill" style="width:100%"></div></div>
+  </div>
+
+  <div id="tally">
+    <div id="tallyNum">5</div>
+    <div id="tallyLabel">Runners</div>
+  </div>
+
+  <button id="btnPause" aria-label="Pause">
+    <span class="ic"></span>
+  </button>
+  <button id="btnArmoury" aria-label="Open armoury">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.2 20.2 5v7.1c0 4.6-3.3 8.1-8.2 9.7-4.9-1.6-8.2-5.1-8.2-9.7V5z"/>
+      <path class="ar" d="M12 15.6V8.9M12 8.4l-3.1 3.2M12 8.4l3.1 3.2"/>
+    </svg>
+  </button>
+  <button id="btnShield" aria-label="Raise shield">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2.4 20 5v7c0 4.5-3.2 7.9-8 9.5C7.2 19.9 4 16.5 4 12V5z"/>
+    </svg>
+    <span class="n" id="btnShieldN"></span>
+  </button>
+  <div id="shieldRow"></div>
+  <div id="swipe">Drag to steer</div>
+  <div id="flash"></div>
+
+  <div id="panels">
+    <div class="card on" id="cardStart">
+      <div class="eyebrow">Hyper-casual</div>
+      <h1><span>Gate<br>Rush</span></h1>
+      <p class="lede">Twelve walls stand between you and the Citadel. Every wall pays <em>coins</em> for whoever's left standing. Spend them in the armoury — a bigger squad, a stronger ram, shields that eat a bad gate.</p>
+      <div class="bankrow"><span class="cico"></span><b id="bankNum">0</b><span class="banklbl">banked</span></div>
+      <div id="runlog"></div>
+      <button class="btn ghostbtn" id="btnShop" style="margin-top:14px">Armoury</button>
+      <button class="btn ghostbtn" id="btnFeedback">Send feedback</button>
+      <div id="savenote"></div>
+      <button class="btn" id="btnStart">Start the run</button>
+      <p class="hint">Drag or use ← → to steer<br>The lit gate is the one you'll take<br>Space raises your shield for 6s<br>A for armoury · P to pause · M to mute</p>
+    </div>
+
+    <div class="card wide" id="cardFeedback">
+      <div class="eyebrow">Feedback</div>
+      <h1><span>Tell me</span></h1>
+      <p class="lede" style="margin:12px auto 4px">Bugs, balance gripes, ideas — all welcome.</p>
+
+      <div id="fbBody">
+        <div class="fbcats" id="fbCats">
+          <button class="fbcat on" data-c="Bug">Bug</button>
+          <button class="fbcat" data-c="Balance">Balance</button>
+          <button class="fbcat" data-c="Idea">Idea</button>
+          <button class="fbcat" data-c="Other">Other</button>
+        </div>
+        <textarea id="fbText" rows="5" maxlength="1800" spellcheck="true"
+          placeholder="What happened, or what would you change?" aria-label="Your feedback"></textarea>
+        <label class="fbchk"><input type="checkbox" id="fbDiag" checked>
+          <span>Attach run details (helps with bugs)</span></label>
+        <pre id="fbDiagText"></pre>
+      </div>
+
+      <button class="btn" id="btnFbSend">Open email</button>
+      <button class="btn ghostbtn" id="btnFbCopy">Copy instead</button>
+      <button class="btn ghostbtn" id="btnFbBack">Back</button>
+      <div id="fbMsg"></div>
+    </div>
+
+    <div class="card wide" id="cardShop">
+      <div class="eyebrow">Armoury</div>
+      <div class="shoptop">
+        <div class="bankrow" style="margin:8px 0 0"><span class="cico"></span><b id="shopBank">0</b><span class="banklbl">to spend</span></div>
+      </div>
+      <div id="shopNote">Purchases apply from your next run</div>
+      <div class="redeem">
+        <input id="codeInput" type="text" placeholder="Coupon code" autocomplete="off"
+               spellcheck="false" maxlength="20" aria-label="Coupon code">
+        <button id="btnRedeem">Redeem</button>
+      </div>
+      <div id="codeMsg"></div>
+      <div id="shopList"></div>
+      <button class="btn" id="btnShopBack">Back</button>
+    </div>
+
+    <div class="card" id="cardPause">
+      <div class="eyebrow">Paused</div>
+      <h1><span>Hold</span></h1>
+      <p class="lede" id="pauseNote" style="margin-top:12px"></p>
+      <button class="btn" id="btnResume">Resume</button>
+      <p class="hint">Press P to resume</p>
+    </div>
+
+    <div class="card" id="cardWin">
+      <div class="eyebrow">Citadel down</div>
+      <h1><span>Run<br>complete</span></h1>
+      <p class="lede" id="winNote" style="margin-top:14px"></p>
+      <div class="payline"><span class="cico"></span><span id="winPay"></span></div>
+      <button class="btn" id="btnAgain">Run it again</button>
+      <button class="btn ghostbtn" id="btnMenuW">Bank, history &amp; armoury</button>
+    </div>
+
+    <div class="card" id="cardLose">
+      <div class="eyebrow" style="color:var(--magenta)">Run over</div>
+      <div class="big" id="loseNum">0</div>
+      <div class="sub" id="loseSub">Walls broken</div>
+      <p class="lede" id="loseNote" style="margin-top:18px"></p>
+      <div class="payline"><span class="cico"></span><span id="losePay"></span></div>
+      <button class="btn" id="btnRetry">Run again</button>
+      <button class="btn ghostbtn" id="btnMenuL">Bank, history &amp; armoury</button>
+      <button class="fblink" id="btnFeedbackL">Send feedback</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   CONSTANTS
+   ============================================================ */
+const ROAD_W   = 13;
+const MAX_DRAW = 700;
+const MAX_FOE  = 260;
+/* No crowd ceiling. A perfect campaign tops out around 7.6e82, which sits 225
+   orders of magnitude inside a JS double, so the only guard needed is against
+   overflow to Infinity. Counts above 2^53 are approximate — unavoidable with
+   floating point, and invisible at that scale. */
+const COUNT_MAX = 1e300;
+const FINAL_WALL = 12;     // the Citadel
+let   speed    = 15.5;    // ramps up wall by wall
+const CHUNK    = 60;      // length of one recycled piece of track
+const NCHUNK   = 16;      // enough to cover the view plus a buffer
+const SPAN     = CHUNK * NCHUNK;
+const TILE     = 15;      // road stripe period; SPAN must be a multiple of it
+const COL = {
+  void:0x0b0620, deep:0x150a35, cyan:0x3df5d0, ice:0x5ad7ff,
+  magenta:0xff2e88, amber:0xffc46b, bone:0xf4eefe
+};
+/* Wall colours run cool -> hot as an escalation cue, so a glance at a wall
+   normally tells you roughly how expensive it is. No cyan or green in here:
+   those read as "good gate" and would muddle the core read of the game. */
+/* The campaign runs through four distinct zones, three walls each. Materials
+   are shared across every track chunk, so retinting them shifts the whole
+   world at once — eased over ~1.2s so it reads as a transition, not a cut. */
+const ZONES = [
+  { from:1,  name:'Neon Flats',
+    road:0xffffff, rail:0x5ad7ff, pylon:0x4b1d7a,
+    fog:0x0b0620, near:58, far:168, sky:0x8ad8ff, ground:0x2a0f45 },
+  { from:4,  name:'Ember Reach',
+    road:0xffb08a, rail:0xff8a3d, pylon:0x7a2a10,
+    fog:0x1a0705, near:52, far:150, sky:0xffb07a, ground:0x3a1205 },
+  { from:7,  name:'Frostline',
+    road:0xc6e8ff, rail:0xcaf2ff, pylon:0x1d4b7a,
+    fog:0x061a26, near:64, far:190, sky:0xd6efff, ground:0x0f2a3a },
+  { from:10, name:'The Hollow',
+    road:0xc6a8ff, rail:0x9d5cff, pylon:0x2a1050,
+    fog:0x05030f, near:44, far:132, sky:0xb08aff, ground:0x1a0a2f }
+];
+
+const WALL_COLORS = [
+  0x5b7cff, // indigo   — cheapest
+  0x7c6cff, // periwinkle
+  0xa855f7, // violet
+  0xc026d3, // purple
+  0xe0409a, // rose
+  0xff2e88, // magenta
+  0xff5e5b, // coral
+  0xff4757, // red
+  0xff7a2d  // orange   — dearest
+];
+
+/* ============================================================
+   RENDERER / SCENE
+   ============================================================ */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+renderer.setClearColor(COL.void, 1);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(COL.void, 58, 168);
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+
+function resize(){
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize);
+
+const hemi = new THREE.HemisphereLight(0x8ad8ff, 0x2a0f45, 1.15);
+scene.add(hemi);
+const keyLight = new THREE.DirectionalLight(0xffffff, .85);
+keyLight.position.set(-6, 16, -8);
+scene.add(keyLight);
+const rimA = new THREE.PointLight(COL.cyan, 1.5, 60);
+const rimB = new THREE.PointLight(COL.magenta, 1.1, 60);
+rimB.userData.c = COL.magenta;
+scene.add(rimA, rimB);
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function cvs(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function rr(g,x,y,w,h,r){
+  g.beginPath(); g.moveTo(x+r,y);
+  g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r);
+  g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath();
+}
+function hex(n){ return '#'+n.toString(16).padStart(6,'0'); }
+function rgbOf(n){ return [(n>>16)&255, (n>>8)&255, n&255]; }
+function shade(n, f){ const [r,g,b]=rgbOf(n); return 'rgb('+(r*f|0)+','+(g*f|0)+','+(b*f|0)+')'; }
+function rgba(n, a){ const [r,g,b]=rgbOf(n); return 'rgba('+r+','+g+','+b+','+a+')'; }
+
+// crowds get big in an endless run — keep the readout legible
+const MAG = ['','K','M','B','T','Qa','Qi','Sx','Sp','Oc','No','Dc'];
+function fmt(n){
+  if(n === Infinity) return '\u221e';
+  if(!isFinite(n) || isNaN(n)) return '0';
+  n = Math.round(n);
+  if(n < 10000) return String(n);
+  // pick the magnitude from the exponent directly — repeated division
+  // accumulates float error and mislabels exact powers like 1e33
+  let i = Math.floor(Math.log10(n) / 3);
+  if(i > MAG.length - 1) return n.toExponential(2).replace('e+', 'e');
+  let v = n / Math.pow(1000, i);
+  if(v >= 999.5 && i < MAG.length - 1){ i++; v = n / Math.pow(1000, i); }  // rounding roll-over
+  return (v < 10 ? v.toFixed(2) : v < 100 ? v.toFixed(1) : v.toFixed(0)) + MAG[i];
+}
+
+function gateTexture(label, color){
+  const c = cvs(512,320), g = c.getContext('2d'), h = hex(color);
+  g.fillStyle = h; g.globalAlpha = .16; rr(g,10,10,492,300,30); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = h; g.lineWidth = 9; g.shadowColor = h; g.shadowBlur = 34; g.stroke();
+  g.globalAlpha = .35; g.lineWidth = 2; g.shadowBlur = 0; rr(g,26,26,460,268,20); g.stroke();
+  g.globalAlpha = 1;
+  g.fillStyle = '#fff'; g.shadowColor = h; g.shadowBlur = 42;
+  const size = label.length > 4 ? 112 : label.length > 3 ? 138 : 168;
+  g.font = '700 '+size+'px ui-monospace, Menlo, monospace';
+  g.textAlign='center'; g.textBaseline='middle';
+  g.fillText(label, 256, 172);
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
+}
+
+function roadTexture(){
+  const c = cvs(256,256), g = c.getContext('2d');
+  g.fillStyle = '#150a35'; g.fillRect(0,0,256,256);
+  g.fillStyle = 'rgba(90,215,255,0.055)'; g.fillRect(0,0,256,128);
+  g.fillStyle = 'rgba(90,215,255,0.16)'; g.fillRect(0,124,256,4);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, CHUNK/TILE);
+  return t;
+}
+
+function wallTexture(req, isFinal, color){
+  const c = cvs(256,256), g = c.getContext('2d');
+  // background is a heavily darkened wash of the wall's own colour
+  g.fillStyle = shade(color, isFinal ? 0.23 : 0.17); g.fillRect(0,0,256,256);
+  g.strokeStyle = rgba(color, .55); g.lineWidth = 3;
+  for(let i=32;i<256;i+=32){
+    g.beginPath(); g.moveTo(0,i); g.lineTo(256,i); g.stroke();
+    g.beginPath(); g.moveTo(i,0); g.lineTo(i,256); g.stroke();
+  }
+  const acc = hex(color);
+  g.fillStyle = acc; g.shadowColor = acc; g.shadowBlur = 30;
+  g.fillRect(56,74,42,24); g.fillRect(158,74,42,24);
+  g.fillStyle = '#fff'; g.textAlign='center'; g.textBaseline='middle'; g.shadowBlur=18;
+  g.font = '700 54px ui-monospace, Menlo, monospace';
+  g.fillText(fmt(req), 128, 160);
+  g.shadowBlur = 0; g.globalAlpha = .7;
+  g.font = '600 19px ui-monospace, Menlo, monospace';
+  g.fillText(isFinal ? 'THE CITADEL' : 'RUNNERS TO BREAK', 128, 198);
+  return new THREE.CanvasTexture(c);
+}
+
+/* ============================================================
+   ENDLESS TRACK — chunks recycle forward forever
+   ============================================================ */
+const roadMat  = new THREE.MeshStandardMaterial({map:roadTexture(), roughness:.85, metalness:.1});
+const railMat  = new THREE.MeshStandardMaterial({color:COL.ice, emissive:COL.ice, emissiveIntensity:1.5, roughness:.4});
+const pylonMat = new THREE.MeshStandardMaterial({color:COL.deep, emissive:0x4b1d7a, emissiveIntensity:.7, roughness:.6});
+
+const roadGeo = new THREE.PlaneGeometry(ROAD_W, CHUNK);
+const railGeo = new THREE.BoxGeometry(.34, .5, CHUNK);
+const chunks = [];
+
+for(let i=-2;i<NCHUNK-2;i++){
+  const g = new THREE.Group();
+  const r = new THREE.Mesh(roadGeo, roadMat);
+  r.rotation.x = -Math.PI/2;
+  g.add(r);
+  for(const s of [-1,1]){
+    const rail = new THREE.Mesh(railGeo, railMat);
+    rail.position.set(s*ROAD_W/2, .25, 0);
+    g.add(rail);
+  }
+  for(let k=0;k<4;k++){
+    const h = 3 + Math.random()*9;
+    const p = new THREE.Mesh(new THREE.BoxGeometry(1.4,h,1.4), pylonMat);
+    p.position.set((k%2?1:-1)*(ROAD_W/2+3.4+Math.random()*5), h/2, (Math.random()-.5)*CHUNK);
+    g.add(p);
+  }
+  g.userData.tz = i*CHUNK;
+  g.position.z = -g.userData.tz;
+  scene.add(g);
+  chunks.push(g);
+}
+// recycling by SPAN (a whole multiple of TILE) keeps the stripes seamless
+function recycleTrack(pz){
+  for(const g of chunks){
+    if(g.userData.tz < pz - CHUNK*2.5){
+      g.userData.tz += SPAN;
+      g.position.z = -g.userData.tz;
+    }
+  }
+}
+
+/* ============================================================
+   CROWDS
+   ============================================================ */
+function crowdMeshes(bodyColor, headColor, max){
+  const body = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(.3,.34,.95,7),
+    new THREE.MeshStandardMaterial({color:bodyColor, emissive:bodyColor, emissiveIntensity:.42, roughness:.45}), max);
+  const head = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(.27, 9, 7),
+    new THREE.MeshStandardMaterial({color:headColor, emissive:headColor, emissiveIntensity:.75, roughness:.3}), max);
+  body.frustumCulled = false; head.frustumCulled = false;
+  body.count = 0; head.count = 0;
+  return {body, head};
+}
+const crowd = crowdMeshes(0xfff0d6, COL.amber, MAX_DRAW);
+scene.add(crowd.body, crowd.head);
+
+// translucent dome drawn over the crowd while the shield is up
+const dome = new THREE.Mesh(
+  new THREE.SphereGeometry(1, 20, 14, 0, Math.PI*2, 0, Math.PI/2),
+  new THREE.MeshBasicMaterial({color:COL.ice, transparent:true, opacity:.24,
+                               side:THREE.DoubleSide, depthWrite:false})
+);
+const domeRing = new THREE.Mesh(
+  new THREE.TorusGeometry(1, .035, 8, 40),
+  new THREE.MeshBasicMaterial({color:COL.ice, transparent:true, opacity:.85, depthWrite:false})
+);
+domeRing.rotation.x = Math.PI/2;
+dome.visible = false; domeRing.visible = false;
+scene.add(dome, domeRing);
+
+const OFFS = [];
+for(let i=0;i<MAX_DRAW;i++){
+  const a = i*2.399963, r = Math.sqrt(i);
+  OFFS.push([Math.cos(a)*r, Math.sin(a)*r]);
+}
+const _m=new THREE.Matrix4(), _p=new THREE.Vector3(), _q=new THREE.Quaternion(), _s=new THREE.Vector3();
+
+function drawCrowd(meshes, count, cx, cz, t, bob){
+  const cap = meshes.body.instanceMatrix.count;
+  const n = Math.min(Math.round(count), cap);
+  // spacing derives from what's DRAWN, so a million runners still reads as a
+  // dense mob that fits its lane instead of collapsing into a dot
+  const spacing = Math.min(.62, 2.55 / Math.max(1, Math.sqrt(n)));
+  const sc = Math.max(.52, Math.min(1, spacing/.62 + .34));
+  for(let i=0;i<n;i++){
+    const y = bob ? Math.abs(Math.sin(t*11 + i*1.7))*.22*sc : 0;
+    _s.set(sc,sc,sc);
+    _p.set(cx+OFFS[i][0]*spacing, .48*sc + y, -cz+OFFS[i][1]*spacing);
+    _m.compose(_p,_q,_s); meshes.body.setMatrixAt(i,_m);
+    _p.y = 1.12*sc + y;
+    _m.compose(_p,_q,_s); meshes.head.setMatrixAt(i,_m);
+  }
+  meshes.body.count = n; meshes.head.count = n;
+  meshes.body.instanceMatrix.needsUpdate = true;
+  meshes.head.instanceMatrix.needsUpdate = true;
+}
+
+/* ============================================================
+   PARTICLES
+   ============================================================ */
+const PN=500;
+const pPos=new Float32Array(PN*3), pVel=new Float32Array(PN*3), pLife=new Float32Array(PN), pCol=new Float32Array(PN*3);
+const pGeo=new THREE.BufferGeometry();
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3));
+pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+const points=new THREE.Points(pGeo, new THREE.PointsMaterial({size:.42, vertexColors:true, transparent:true, opacity:.95, depthWrite:false}));
+points.frustumCulled=false; scene.add(points);
+let pHead=0; const _c3=new THREE.Color();
+function burst(x,y,z,color,n,power){
+  _c3.setHex(color);
+  for(let k=0;k<n;k++){
+    const i = pHead = (pHead+1)%PN;
+    pPos[i*3]=x; pPos[i*3+1]=y; pPos[i*3+2]=-z;
+    pVel[i*3]=(Math.random()-.5)*power;
+    pVel[i*3+1]=Math.random()*power*.9+1.5;
+    pVel[i*3+2]=(Math.random()-.5)*power;
+    pCol[i*3]=_c3.r; pCol[i*3+1]=_c3.g; pCol[i*3+2]=_c3.b;
+    pLife[i]=.75;
+  }
+}
+function stepParticles(dt){
+  for(let i=0;i<PN;i++){
+    if(pLife[i]<=0) continue;
+    pLife[i]-=dt; pVel[i*3+1]-=26*dt;
+    pPos[i*3]+=pVel[i*3]*dt; pPos[i*3+1]+=pVel[i*3+1]*dt; pPos[i*3+2]+=pVel[i*3+2]*dt;
+    if(pPos[i*3+1]<0){ pPos[i*3+1]=-99; pLife[i]=0; }
+  }
+  pGeo.attributes.position.needsUpdate=true;
+  pGeo.attributes.color.needsUpdate=true;
+}
+
+/* ============================================================
+   AUDIO — everything here is synthesised at runtime. No files.
+   A 4-bar Am–F–C–G loop whose tempo and instrument layers climb
+   with the wall number, plus a sample-free SFX kit.
+   ============================================================ */
+const AUD = (function(){
+  let ctx=null, master=null, musicG=null, sfxG=null, verbSend=null, delay=null;
+  let noiseBuf=null, muted=false, timer=null, playing=false;
+  let bpm=118, step=0, nextTime=0, layer=0;
+  let windSrc=null, windG=null, windF=null;
+  let clashSrc=null, clashG=null;
+
+  const A=[110.00,130.81,164.81];      // Am
+  const F=[ 87.31,130.81,174.61];      // F
+  const C=[130.81,164.81,196.00];      // C
+  const G=[ 98.00,123.47,146.83];      // G
+  const PROG=[A,F,C,G];
+
+  /* ---------- setup ---------- */
+  function noise(){
+    const n = ctx.sampleRate*2, b = ctx.createBuffer(1,n,ctx.sampleRate), d = b.getChannelData(0);
+    for(let i=0;i<n;i++) d[i]=Math.random()*2-1;
+    return b;
+  }
+  function impulse(sec, decay){
+    const n = Math.floor(ctx.sampleRate*sec), b = ctx.createBuffer(2,n,ctx.sampleRate);
+    for(let c=0;c<2;c++){
+      const d=b.getChannelData(c);
+      for(let i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n, decay);
+    }
+    return b;
+  }
+  function init(){
+    if(ctx) return;
+    try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }
+    catch(e){ return; }
+    noiseBuf = noise();
+
+    master = ctx.createGain(); master.gain.value = muted ? 0 : .85;
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value=-14; comp.knee.value=22; comp.ratio.value=7;
+    comp.attack.value=.004; comp.release.value=.2;
+    master.connect(comp); comp.connect(ctx.destination);
+
+    musicG = ctx.createGain(); musicG.gain.value=.55; musicG.connect(master);
+    sfxG   = ctx.createGain(); sfxG.gain.value=.9;    sfxG.connect(master);
+
+    const verb = ctx.createConvolver(); verb.buffer = impulse(1.9, 2.6);
+    verbSend = ctx.createGain(); verbSend.gain.value=.3;
+    verbSend.connect(verb); verb.connect(master);
+
+    delay = ctx.createDelay(1);
+    const fb = ctx.createGain(), out = ctx.createGain();
+    fb.gain.value=.33; out.gain.value=.26;
+    delay.connect(fb); fb.connect(delay); delay.connect(out); out.connect(master);
+    syncDelay();
+
+    // continuous rush of air under the run
+    windSrc = ctx.createBufferSource(); windSrc.buffer = noiseBuf; windSrc.loop = true;
+    windF = ctx.createBiquadFilter(); windF.type='bandpass'; windF.frequency.value=520; windF.Q.value=.7;
+    windG = ctx.createGain(); windG.gain.value=0;
+    windSrc.connect(windF); windF.connect(windG); windG.connect(master);
+    windSrc.start();
+  }
+  function syncDelay(){ if(delay) delay.delayTime.value = (60/bpm)*0.75; }
+  function resume(){ if(ctx && ctx.state === 'suspended') ctx.resume(); }
+
+  /* ---------- voices ---------- */
+  function env(g, t, peak, atk, dec){
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t+atk);
+    g.gain.exponentialRampToValueAtTime(.0001, t+dec);
+  }
+  function noiseHit(t, dur, type, freq, q, peak, dest){
+    const s=ctx.createBufferSource(); s.buffer=noiseBuf;
+    const f=ctx.createBiquadFilter(); f.type=type; f.frequency.value=freq; f.Q.value=q||1;
+    const g=ctx.createGain(); env(g,t,peak,.004,dur);
+    s.connect(f); f.connect(g); g.connect(dest||sfxG);
+    s.start(t); s.stop(t+dur+.05);
+    return g;
+  }
+  function tone(t, f0, f1, dur, type, peak, dest, q){
+    const o=ctx.createOscillator(); o.type=type||'sine';
+    o.frequency.setValueAtTime(f0,t);
+    if(f1 && f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(20,f1), t+dur);
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=q||4200;
+    const g=ctx.createGain(); env(g,t,peak,.006,dur);
+    o.connect(lp); lp.connect(g); g.connect(dest||sfxG);
+    o.start(t); o.stop(t+dur+.05);
+    return g;
+  }
+
+  function kick(t){
+    tone(t, 150, 44, .3, 'sine', 1.0, musicG);
+    noiseHit(t, .03, 'highpass', 2600, 1, .22, musicG);
+  }
+  function hat(t, open){
+    noiseHit(t, open?.13:.035, 'highpass', 7600, 1, open?.10:.07, musicG);
+  }
+  function clap(t){
+    for(let i=0;i<3;i++) noiseHit(t+i*.012, .10, 'bandpass', 1750, 6, .17, musicG);
+  }
+  function bass(t, f, dur){
+    const o=ctx.createOscillator(), o2=ctx.createOscillator();
+    o.type='sawtooth'; o.frequency.value=f;
+    o2.type='square';  o2.frequency.value=f/2;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=7;
+    lp.frequency.setValueAtTime(200+layer*70, t);
+    lp.frequency.exponentialRampToValueAtTime(85, t+dur);
+    const g=ctx.createGain(); env(g,t,.34,.012,dur);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(musicG);
+    o.start(t); o2.start(t); o.stop(t+dur+.03); o2.stop(t+dur+.03);
+  }
+  function arp(t, f){
+    const o=ctx.createOscillator(); o.type='sawtooth'; o.frequency.value=f;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=9;
+    lp.frequency.setValueAtTime(1100+layer*900, t);
+    lp.frequency.exponentialRampToValueAtTime(600, t+.16);
+    const g=ctx.createGain(); env(g,t,.12,.006,.17);
+    o.connect(lp); lp.connect(g); g.connect(musicG); g.connect(delay); g.connect(verbSend);
+    o.start(t); o.stop(t+.22);
+  }
+  function pad(t, chord, dur){
+    chord.forEach((f,i)=>{
+      const o=ctx.createOscillator(); o.type='sawtooth';
+      o.frequency.value=f*2; o.detune.value=(i-1)*7;
+      const lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900+layer*260;
+      const g=ctx.createGain();
+      g.gain.setValueAtTime(.0001,t);
+      g.gain.exponentialRampToValueAtTime(.055,t+.5);
+      g.gain.setValueAtTime(.055,t+dur*.6);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+      o.connect(lp); lp.connect(g); g.connect(musicG); g.connect(verbSend);
+      o.start(t); o.stop(t+dur+.1);
+    });
+  }
+
+  /* ---------- sequencer: 64 sixteenths = 4 bars ---------- */
+  const BASS_STEPS=[0,3,6,8,11,14];
+  function scheduleStep(i, t){
+    const bar = (i>>4) & 3, s = i & 15, chord = PROG[bar];
+    if(layer === 0){                       // menu bed
+      if(s === 0) pad(t, chord, (60/bpm)*4);
+      if(s % 4 === 0) arp(t, chord[(s/4)%3]*2);
+      return;
+    }
+    if(s % 4 === 0) kick(t);
+    if(s % 2 === 1) hat(t, false);
+    if(BASS_STEPS.indexOf(s) >= 0) bass(t, chord[0] * (s===8?2:1), (60/bpm)/4*.9);
+    if(layer >= 2){
+      if(s === 4 || s === 12) clap(t);
+      arp(t, chord[i%3] * (layer>=4 ? 4 : 2));
+    }
+    if(layer >= 3 && s === 14) hat(t, true);
+    if(layer >= 3 && s === 0) pad(t, chord, (60/bpm)*4);
+    if(layer >= 4 && s % 2 === 0) hat(t, false);
+  }
+  function scheduler(){
+    if(!ctx) return;
+    const spb = (60/bpm)/4;
+    while(nextTime < ctx.currentTime + .12){
+      scheduleStep(step, nextTime);
+      nextTime += spb;
+      step = (step+1) % 64;
+    }
+  }
+  function play(){
+    init(); if(!ctx || playing) return;
+    playing = true; step = 0; nextTime = ctx.currentTime + .06;
+    musicG.gain.cancelScheduledValues(ctx.currentTime);
+    musicG.gain.setTargetAtTime(.55, ctx.currentTime, .05);   // clear any duck
+    timer = setInterval(scheduler, 25);
+  }
+  function stop(){
+    playing = false;
+    if(timer){ clearInterval(timer); timer = null; }
+  }
+  // Suspending the context freezes music, the clash loop and the wind together,
+  // then picks up where it left off — no restarting the bar.
+  function pause(){
+    if(!ctx) return;
+    if(timer){ clearInterval(timer); timer = null; }
+    if(ctx.state === 'running') ctx.suspend();
+  }
+  function unpause(){
+    if(!ctx) return;
+    const go = ()=>{
+      nextTime = ctx.currentTime + .05;
+      if(playing && !timer) timer = setInterval(scheduler, 25);
+    };
+    if(ctx.state === 'suspended') ctx.resume().then(go); else go();
+  }
+
+  /* ---------- run-state hooks ---------- */
+  function setLayer(wall){
+    layer = Math.max(1, Math.min(4, Math.ceil(wall/3)));
+    bpm = Math.min(150, 118 + wall*2.6);
+    syncDelay();
+  }
+  function menu(){ layer = 0; bpm = 96; syncDelay(); wind(0); }
+  function wind(amount){
+    if(!windG || !ctx) return;
+    windG.gain.setTargetAtTime(amount*.05, ctx.currentTime, .3);
+    windF.frequency.setTargetAtTime(430 + amount*420, ctx.currentTime, .3);
+  }
+  function duck(amount, back){
+    if(!musicG || !ctx) return;
+    const now = ctx.currentTime;
+    musicG.gain.cancelScheduledValues(now);
+    musicG.gain.setTargetAtTime(amount, now, .05);
+    if(back) musicG.gain.setTargetAtTime(.55, now+back, .25);
+  }
+
+  /* ---------- SFX ---------- */
+  function gate(good, power){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    if(good){
+      // brighter, longer arpeggio the bigger the multiplier
+      const n = Math.max(3, Math.min(6, 2 + Math.round(power)));
+      const root = 392 * Math.pow(2, Math.min(3, power)/9);
+      const iv = [0,4,7,12,16,19];
+      for(let i=0;i<n;i++){
+        const g = tone(t+i*.042, root*Math.pow(2,iv[i]/12), 0, .18, 'triangle', .3, sfxG, 6000);
+        g.connect(delay); g.connect(verbSend);
+      }
+    } else {
+      tone(t, 330, 62, .38, 'sawtooth', .34, sfxG, 1400);
+      noiseHit(t, .22, 'lowpass', 900, 1, .18);
+      tone(t+.02, 160, 48, .3, 'square', .16, sfxG, 900);
+    }
+  }
+  function hazard(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    tone(t, 95, 38, .3, 'sine', .8);
+    noiseHit(t, .18, 'bandpass', 2100, 2.5, .3);
+  }
+  function pack(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    noiseHit(t, .3, 'bandpass', 900, 1.4, .34);
+    tone(t, 200, 55, .34, 'sawtooth', .26, sfxG, 1200);
+  }
+  function clashStart(){
+    if(!ctx || clashSrc) return;
+    const t = ctx.currentTime;
+    clashSrc = ctx.createBufferSource(); clashSrc.buffer = noiseBuf; clashSrc.loop = true;
+    const f = ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=340; f.Q.value=1.1;
+    clashG = ctx.createGain(); clashG.gain.setValueAtTime(.0001,t);
+    clashG.gain.exponentialRampToValueAtTime(.34, t+.12);
+    // tremolo makes it grind rather than hiss
+    const lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = 17; lg.gain.value = .16;
+    lfo.connect(lg); lg.connect(clashG.gain); lfo.start(t);
+    clashSrc.connect(f); f.connect(clashG); clashG.connect(master);
+    clashSrc.start(t);
+    duck(.22);
+  }
+  function clashStop(){
+    if(!ctx || !clashSrc) return;
+    const t = ctx.currentTime;
+    clashG.gain.cancelScheduledValues(t);
+    clashG.gain.setTargetAtTime(.0001, t, .06);
+    const s = clashSrc; setTimeout(()=>{ try{ s.stop(); }catch(e){} }, 400);
+    clashSrc = null;
+  }
+  function wallBreak(final){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    clashStop();
+    tone(t, 120, 30, .8, 'sine', 1.0);                    // sub drop
+    noiseHit(t, .7, 'lowpass', 2600, .8, .5);             // rubble
+    const chord = final ? [261.63,329.63,392.00,523.25] : [220,261.63,329.63];
+    chord.forEach((f,i)=>{
+      const g = tone(t+.05+i*.03, f, 0, final?1.4:.7, 'sawtooth', .22, sfxG, 3400);
+      g.connect(verbSend); g.connect(delay);
+    });
+    if(final) for(let i=0;i<8;i++) tone(t+.5+i*.07, 523.25*Math.pow(2,i/12), 0, .4, 'triangle', .18, sfxG, 7000);
+    duck(final ? .12 : .3, final ? 2.2 : .9);
+  }
+  function fail(){
+    if(!ctx) return;
+    stop(); clashStop(); wind(0);
+    const t = ctx.currentTime;
+    [392,349.23,293.66,220].forEach((f,i)=> tone(t+i*.16, f, f*.98, .5, 'sawtooth', .22, sfxG, 1800));
+    tone(t, 70, 34, 1.6, 'sine', .5);
+    duck(.0);
+  }
+  function victory(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    [261.63,329.63,392,523.25,659.25,783.99].forEach((f,i)=>{
+      const g = tone(t+i*.1, f, 0, .9, 'triangle', .26, sfxG, 8000);
+      g.connect(verbSend);
+    });
+    duck(.18, 2.4);
+  }
+  // bright metallic cascade — inharmonic partials so it rings like coin, not bell
+  function coins(big){
+    if(!ctx) return;
+    const t = ctx.currentTime, n = big ? 9 : 5;
+    for(let i=0;i<n;i++){
+      const at = t + i*(big?.055:.045);
+      const f  = 1180 * Math.pow(2, i/7) * (1 + Math.random()*.03);
+      const g  = tone(at, f, f*1.9, .16, 'triangle', .16, sfxG, 11000);
+      g.connect(verbSend); g.connect(delay);
+      tone(at, f*2.76, f*2.9, .10, 'sine', .07, sfxG, 12000);   // shimmer partial
+    }
+    if(big) tone(t, 196, 392, .9, 'triangle', .18, sfxG, 6000);
+  }
+
+  // purchase: a confident two-note lift with a metallic tail
+  function buy(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    [523.25, 783.99].forEach((f,i)=>{
+      const g = tone(t+i*.075, f, f*1.01, .3, 'triangle', .22, sfxG, 9000);
+      g.connect(verbSend);
+    });
+    noiseHit(t, .12, 'highpass', 5200, 1.4, .1);
+    tone(t, 130.81, 196, .4, 'sine', .16, sfxG, 3000);
+  }
+  // refused: short, dull, unmistakably negative
+  function deny(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    tone(t, 220, 155, .16, 'square', .18, sfxG, 1200);
+    tone(t+.09, 165, 116, .18, 'square', .14, sfxG, 1000);
+  }
+  // shield absorbs a bad gate: bright metallic clang, no loss
+  function block(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    noiseHit(t, .22, 'bandpass', 3400, 3.5, .3);
+    const g = tone(t, 1046, 1568, .26, 'triangle', .22, sfxG, 10000);
+    g.connect(verbSend);
+    tone(t, 174.61, 261.63, .3, 'sine', .18, sfxG, 2600);
+  }
+
+  // gate row rotating: servo whirr into a clack
+  function flip(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(320, t);
+    o.frequency.exponentialRampToValueAtTime(140, t+.26);
+    lp.type='lowpass'; lp.frequency.value=2200; lp.Q.value=4;
+    env(g, t, .13, .02, .28);
+    o.connect(lp); lp.connect(g); g.connect(sfxG);
+    o.start(t); o.stop(t+.32);
+    noiseHit(t+.24, .07, 'bandpass', 2600, 4, .18);
+  }
+
+  // crossing into a new zone: a wide, airy swell
+  function zone(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    [130.81, 196.00, 261.63, 392.00].forEach((f,i)=>{
+      const g = tone(t+i*.09, f, f*1.005, 1.3, 'triangle', .15, sfxG, 5000);
+      g.connect(verbSend);
+    });
+    noiseHit(t, .9, 'bandpass', 1400, .7, .1);
+  }
+
+  // shield raised: rising shimmer over a solid body
+  function shieldUp(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    const g = tone(t, 330, 660, .45, 'triangle', .24, sfxG, 9000);
+    g.connect(verbSend);
+    tone(t, 110, 220, .5, 'sine', .2, sfxG, 2400);
+    noiseHit(t, .3, 'highpass', 4200, 1.2, .12);
+  }
+  // shield lapsed unused: a short deflating sigh
+  function shieldDown(){
+    if(!ctx) return;
+    tone(ctx.currentTime, 420, 190, .3, 'triangle', .12, sfxG, 2600);
+  }
+
+  // second wind: a swelling rally horn
+  function revive(){
+    if(!ctx) return;
+    const t = ctx.currentTime;
+    [196, 261.63, 329.63, 392].forEach((f,i)=>{
+      const g = tone(t+i*.07, f*.99, f*2, .9, 'sawtooth', .2, sfxG, 4200);
+      g.connect(verbSend);
+    });
+    tone(t, 65, 130, 1.1, 'sine', .3, sfxG, 1800);
+    noiseHit(t+.1, .5, 'bandpass', 2000, 1.1, .14);
+  }
+
+  function click(){ if(ctx) tone(ctx.currentTime, 880, 660, .07, 'square', .12); }
+
+  function toggleMute(){
+    init();
+    muted = !muted;
+    if(master) master.gain.setTargetAtTime(muted?0:.85, ctx.currentTime, .04);
+    return muted;
+  }
+  function isMuted(){ return muted; }
+
+  return {init, resume, play, stop, pause, unpause, setLayer, menu, wind, gate, hazard, pack,
+          clashStart, clashStop, wallBreak, fail, victory, coins, buy, deny, block, flip, zone,
+          shieldUp, shieldDown, revive,
+          click, toggleMute, isMuted};
+})();
+
+/* ============================================================
+   SECTION CONTENT
+   ============================================================ */
+const holder = new THREE.Group();
+scene.add(holder);
+
+let gates=[], hazards=[], packs=[], boss=null, falling=null, bossZ=0;
+let sectionStart=0, nextZ=0, wallNo=0;
+
+function killPack(p){
+  for(const m of [p.meshes.body, p.meshes.head]){
+    holder.remove(m); m.geometry.dispose(); m.material.dispose();
+  }
+}
+function killObj(o){
+  holder.remove(o);
+  o.traverse(n=>{
+    if(n.geometry) n.geometry.dispose();
+    if(n.material){ if(n.material.map) n.material.map.dispose(); n.material.dispose(); }
+  });
+}
+function wipeAll(){
+  gates.forEach(g=>killObj(g.group));
+  hazards.forEach(h=>killObj(h.group));
+  packs.forEach(killPack);
+  if(boss) killObj(boss.group);
+  if(falling) killObj(falling.group);
+  gates=[]; hazards=[]; packs=[]; boss=null; falling=null;
+}
+// content behind the runner is gone for good — drop it so an endless run stays cheap
+function prune(pz){
+  for(let i=gates.length-1;i>=0;i--) if(gates[i].z < pz-45){ killObj(gates[i].group); gates.splice(i,1); }
+  for(let i=hazards.length-1;i>=0;i--) if(hazards[i].z < pz-45){ killObj(hazards[i].group); hazards.splice(i,1); }
+  for(let i=packs.length-1;i>=0;i--) if(packs[i].z < pz-45){ killPack(packs[i]); packs.splice(i,1); }
+  if(falling && falling.z < pz-45){ killObj(falling.group); falling=null; }
+}
+
+function makeGateRow(z, defs, flips){
+  const g = new THREE.Group(); g.position.z = -z;
+  const panels = [], w = ROAD_W/defs.length;
+  const postOff = w/2 - .15;
+  defs.forEach((d,i)=>{
+    const x = -ROAD_W/2 + w*(i+.5);
+    const color = d.good ? COL.cyan : COL.magenta;
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w-.3, 4.3),
+      new THREE.MeshBasicMaterial({map:gateTexture(d.label,color), transparent:true, opacity:.94, side:THREE.DoubleSide, depthWrite:false}));
+    mesh.position.set(x, 2.35, 0); g.add(mesh);
+    const posts = [];
+    for(const sgn of [-1,1]){
+      const post = new THREE.Mesh(new THREE.BoxGeometry(.13,4.8,.13),
+        new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:2.4}));
+      post.position.set(x + sgn*postOff, 2.4, 0);
+      g.add(post); posts.push(post);
+    }
+    // x is where it is now, tx where it's heading — a flip just moves tx
+    panels.push({x, tx:x, w, op:d.op, val:d.val, label:d.label, mesh, posts, postOff});
+  });
+
+  // Rows that will flip carry a sliding amber bar overhead as a warning.
+  let marker = null;
+  if(flips > 0){
+    marker = new THREE.Mesh(new THREE.BoxGeometry(4.2, .3, .3),
+      new THREE.MeshStandardMaterial({color:COL.amber, emissive:COL.amber, emissiveIntensity:3}));
+    marker.position.set(0, 5.3, 0);
+    g.add(marker);
+    // a static rail behind it, so the sliding bar reads as travel along a track
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W-1, .06, .06),
+      new THREE.MeshStandardMaterial({color:COL.amber, emissive:COL.amber, emissiveIntensity:.5,
+        transparent:true, opacity:.35}));
+    rail.position.set(0, 5.3, 0);
+    g.add(rail);
+  }
+  holder.add(g);
+  gates.push({z, panels, group:g, done:false, flips, flipsLeft:flips, marker});
+}
+
+function makeHazard(z, x, w){
+  const g = new THREE.Group(); g.position.set(x, 1.1, -z);
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(w,2.2,.7),
+    new THREE.MeshStandardMaterial({color:0x3a0f2c, emissive:COL.magenta, emissiveIntensity:.55, roughness:.4})));
+  const edge = new THREE.Mesh(new THREE.BoxGeometry(w,.18,.9),
+    new THREE.MeshStandardMaterial({color:COL.magenta, emissive:COL.magenta, emissiveIntensity:2.6}));
+  edge.position.y = 1.2; g.add(edge);
+  holder.add(g);
+  hazards.push({z, x, w, group:g, spin:Math.random()<.5?-1:1, done:false,
+                x0:x, drift: wallNo >= 4 ? (1.1 + Math.random()*1.9) : 0,
+                phase: Math.random()*6.28});
+}
+
+function makePack(z, x, count){
+  const m = crowdMeshes(0x7a2a55, COL.magenta, MAX_FOE);
+  holder.add(m.body, m.head);
+  packs.push({z, x, count, meshes:m, done:false});
+}
+
+const _zc = ()=>({road:new THREE.Color(), rail:new THREE.Color(), pylon:new THREE.Color(),
+                  fog:new THREE.Color(), sky:new THREE.Color(), ground:new THREE.Color()});
+const zCur = _zc(), zTgt = _zc();
+let zNear = 58, zFar = 168, zNearT = 58, zFarT = 168, zoneIdx = -1;
+
+function zoneFor(w){
+  let z = ZONES[0];
+  for(const c of ZONES) if(w >= c.from) z = c;
+  return z;
+}
+function applyZone(w, instant){
+  const i = ZONES.indexOf(zoneFor(w));
+  if(i === zoneIdx) return;
+  zoneIdx = i;
+  const z = ZONES[i];
+  zTgt.road.setHex(z.road); zTgt.rail.setHex(z.rail); zTgt.pylon.setHex(z.pylon);
+  zTgt.fog.setHex(z.fog);   zTgt.sky.setHex(z.sky);   zTgt.ground.setHex(z.ground);
+  zNearT = z.near; zFarT = z.far;
+  if(instant){
+    zCur.road.copy(zTgt.road); zCur.rail.copy(zTgt.rail); zCur.pylon.copy(zTgt.pylon);
+    zCur.fog.copy(zTgt.fog);   zCur.sky.copy(zTgt.sky);   zCur.ground.copy(zTgt.ground);
+    zNear = zNearT; zFar = zFarT;
+  } else if(w > 1){
+    banner('Entering ' + z.name);
+    AUD.zone();
+  }
+  el.zoneChip.textContent = z.name;
+}
+function stepZone(dt){
+  const k = Math.min(1, dt*1.8);
+  zCur.road.lerp(zTgt.road,k); zCur.rail.lerp(zTgt.rail,k); zCur.pylon.lerp(zTgt.pylon,k);
+  zCur.fog.lerp(zTgt.fog,k);   zCur.sky.lerp(zTgt.sky,k);   zCur.ground.lerp(zTgt.ground,k);
+  zNear += (zNearT-zNear)*k; zFar += (zFarT-zFar)*k;
+  roadMat.color.copy(zCur.road);
+  railMat.color.copy(zCur.rail); railMat.emissive.copy(zCur.rail);
+  pylonMat.emissive.copy(zCur.pylon);
+  scene.fog.color.copy(zCur.fog); scene.fog.near = zNear; scene.fog.far = zFar;
+  renderer.setClearColor(zCur.fog, 1);
+  hemi.color.copy(zCur.sky); hemi.groundColor.copy(zCur.ground);
+}
+
+/* Built once per run, before the first section exists. Walls are coloured by
+   difficulty tier, then a few randomly chosen pairs SWAP colours with each
+   other. The toll printed on each wall is never touched — so on a swapped
+   wall the colour lies and only the number tells the truth. */
+let wallPlan = [], swappedWalls = [];
+function planWallColors(){
+  const n = FINAL_WALL - 1;              // the Citadel keeps its own gold
+  wallPlan = []; swappedWalls = [];
+  for(let w = 1; w <= n; w++){
+    const tier = Math.min(WALL_COLORS.length - 1,
+                          Math.floor((w - 1) / (n - 1) * (WALL_COLORS.length - 1)));
+    wallPlan[w] = WALL_COLORS[tier];
+  }
+  // 2-3 swaps, always between walls of genuinely different tiers
+  const swaps = 2 + (Math.random() < .5 ? 1 : 0);
+  let guard = 0;
+  for(let k = 0; k < swaps && guard < 60; ){
+    guard++;
+    const a = 1 + Math.floor(Math.random()*n);
+    const b = 1 + Math.floor(Math.random()*n);
+    if(a === b || wallPlan[a] === wallPlan[b]) continue;
+    if(swappedWalls.indexOf(a) >= 0 || swappedWalls.indexOf(b) >= 0) continue;
+    const t = wallPlan[a]; wallPlan[a] = wallPlan[b]; wallPlan[b] = t;
+    swappedWalls.push(a, b);
+    k++;
+  }
+}
+function wallColorFor(w){
+  return wallPlan[w] || WALL_COLORS[Math.min(WALL_COLORS.length-1, w-1)];
+}
+
+function makeWall(z, req, isFinal){
+  const g = new THREE.Group(); g.position.set(0,0,-z);
+  const h = isFinal ? 12 : 7.5;
+  const accent = isFinal ? COL.amber : wallColorFor(wallNo);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W+1.6, h, isFinal?3.4:2.4),
+    new THREE.MeshStandardMaterial({map:wallTexture(req, isFinal, accent), emissive:accent, emissiveIntensity:.32, roughness:.55}));
+  wall.position.y = h/2;
+  const crown = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W+2.2,.3,isFinal?4:3),
+    new THREE.MeshStandardMaterial({color:accent, emissive:accent, emissiveIntensity:2.6}));
+  crown.position.y = h + .1;
+  g.add(wall, crown);
+  if(isFinal){                     // buttresses, so the finale reads as different
+    for(const sx of [-1,1]){
+      const b = new THREE.Mesh(new THREE.BoxGeometry(1.2, h*1.15, 1.2),
+        new THREE.MeshStandardMaterial({color:accent, emissive:accent, emissiveIntensity:1.4}));
+      b.position.set(sx*(ROAD_W/2+1.2), h*.575, 0);
+      g.add(b);
+    }
+  }
+  holder.add(g);
+  boss = {group:g, wall, hp:req*1.75, hpMax:req*1.75, req, z, isFinal:!!isFinal, color:accent};
+  bossZ = z;
+  // the HUD health bar and its glow follow the wall's colour
+  el.bossName.textContent = isFinal ? 'The Citadel' : 'Wall ' + String(wallNo).padStart(2,'0');
+  el.boss.style.setProperty('--wall', hex(accent));
+  el.boss.style.setProperty('--wall-dim', rgba(accent, .14));
+  el.boss.style.setProperty('--wall-edge', rgba(accent, .38));
+  el.boss.style.setProperty('--wall-lit', shade(accent, 1.45));
+}
+
+/* ---- gate values scale with the crowd, so no gate is ever dead weight ---- */
+const MULT_ONLY = [{op:'x',val:2,w:3},{op:'x',val:3,w:2},{op:'x',val:4,w:1}];
+const GOOD_OPS = [
+  {op:'x',  val:2,   w:3}, {op:'x',  val:3,   w:2}, {op:'x', val:4, w:1},
+  {op:'%+', val:75,  w:2}, {op:'%+', val:120, w:1}
+];
+const BAD_OPS = [
+  {op:'/',  val:2,  w:3}, {op:'/',  val:3,  w:3}, {op:'/',  val:4,  w:2},
+  {op:'%-', val:70, w:2}, {op:'%-', val:55, w:2}, {op:'%-', val:35, w:1}
+];
+function pick(list){
+  let t=0; for(const o of list) t+=o.w;
+  let r=Math.random()*t;
+  for(const o of list){ r-=o.w; if(r<=0) return o; }
+  return list[0];
+}
+function labelFor(o){
+  if(o.op === 'x')  return '×' + o.val;
+  if(o.op === '/')  return '÷' + o.val;
+  if(o.op === '%+') return '+' + o.val + '%';
+  return '−' + o.val + '%';
+}
+
+// Builds the next stretch of track AHEAD of wherever the runner currently is.
+// Nothing resets — the crowd walks straight into it.
+function buildSection(){
+  wallNo++;
+  sectionStart = nextZ;
+  sectionStartCount = Math.max(5, count);
+  const rows = 7 + Math.min(6, wallNo-1);
+  const isFinal   = wallNo === FINAL_WALL;
+  applyZone(wallNo, wallNo === 1);
+  const hazChance = Math.min(.55, .30 + wallNo*.020);          // track tightens
+  const threeWay  = Math.min(.55, .18 + wallNo*.06);           // more wrong lanes
+  const fourWay   = wallNo >= 4 ? Math.min(.45, (wallNo-3)*.09) : 0;
+  // Flips are rationed rather than rolled per row: a hard cap per section, never
+  // two rows in a row, and doubles only very late. Too many reads as unfair.
+  const flipCap   = wallNo >= 8 ? 3 : 2;
+  const flipOdds  = wallNo >= 4 ? Math.min(.20, (wallNo-3)*.045) : 0;
+  let flipRows = 0, doubleFlips = 0, prevFlipped = false;
+  speed = Math.max(12, 15.5 + Math.min(11, (wallNo-1)*1.0) - runUp.brake);
+  AUD.wind(0.7 + (speed-15.5)/6*0.5);
+  let z = nextZ + (wallNo === 1 ? 34 : 46);
+
+  for(let i=0;i<rows;i++){
+    const r = Math.random();
+    const n = r < fourWay ? 4 : (wallNo >= 2 && r < fourWay + threeWay ? 3 : 2);
+    const goodIdx = Math.floor(Math.random()*n);
+    const defs = [];
+    for(let k=0;k<n;k++){
+      const o = k===goodIdx
+        ? (i < runUp.rally ? pick(MULT_ONLY) : pick(GOOD_OPS))
+        : pick(BAD_OPS);
+      defs.push({op:o.op, val:o.val, label:labelFor(o), good:k===goodIdx});
+    }
+    let flips = 0;
+    if(flipRows < flipCap && !prevFlipped && Math.random() < flipOdds){
+      flips = (wallNo >= 10 && doubleFlips < 1 && Math.random() < .25) ? 2 : 1;
+      flipRows++;
+      if(flips === 2) doubleFlips++;
+    }
+    prevFlipped = flips > 0;              // never two flipping rows back to back
+    makeGateRow(z, defs, flips);
+    z += 30;
+
+    if(i < rows-1){
+      const roll = Math.random();
+      if(roll < hazChance){
+        if(wallNo >= 5 && Math.random() < .35){
+          // two bars with a gap — the lane has to be picked early
+          const gap = 3.4 + Math.random()*1.2;
+          const bw  = (ROAD_W - gap)/2;
+          const off = (Math.random()-.5)*2.2;
+          makeHazard(z-13, -(gap/2 + bw/2) + off, bw);
+          makeHazard(z-13,  (gap/2 + bw/2) + off, bw);
+        } else {
+          const w = 3 + Math.random()*3;
+          makeHazard(z-13, (Math.random()-.5)*(ROAD_W-w-1), w);
+        }
+      } else if(roll < hazChance + .34 && wallNo >= 2){
+        makePack(z-13, (Math.random()-.5)*6, 0);
+      }
+    }
+  }
+
+  // Toll climbs x2.65 a wall; the Citadel demands 60% more again.
+  let req = 40 * Math.pow(2.65, wallNo-1) * (1 - runUp.siege);
+  if(isFinal) req *= 1.8;
+  makeWall(z + 16, Math.round(req), isFinal);
+  nextZ = z + 16;
+  el.lvl.textContent = String(wallNo).padStart(2,'0') + ' / ' + FINAL_WALL;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const S = {MENU:0, RUN:1, CLASH:2, BREAK:3, OVER:4};
+let state = S.MENU;
+let count = 5, px = 0, pz = 0, targetX = 0;
+let clock = 0, shake = 0, clashT = 0, breakT = 0;
+let peak = 0, wallsBroken = 0, campaignDone = false;
+let coins = 0, bank = 0, coinShown = 0;
+let shields = 0;              // Shield Wall charges left this run
+let shieldT = 0;              // seconds the raised shield stays up
+const SHIELD_BASE = 6.0;      // base raised time; Long Guard extends it
+/* Upgrade values are frozen when a run begins. Buying mid-run therefore can't
+   retroactively cheapen a wall that's already standing — purchases take effect
+   from the next run, which keeps the armoury safe to open at any time. */
+let runUp = {siege:0, form:.22, guard:.20, fortune:0, penalty:.25,
+             rally:0, scout:0, brake:0, hold:0, tithe:0};
+let revives = 0, sectionStartCount = 5;
+function snapshotUpgrades(){
+  runUp = {siege:SH.siege(), form:SH.form(), guard:SH.guard(),
+           fortune:SH.fortune(), penalty:SH.penalty(), rally:SH.rally(),
+           scout:SH.scout(), brake:SH.brake(), hold:SH.hold(), tithe:SH.tithe()};
+  revives = SH.revive();
+}
+
+const el = {
+  lvl:document.getElementById('lvl'), best:document.getElementById('best'),
+  fill:document.getElementById('trackFill'), tally:document.getElementById('tallyNum'),
+  boss:document.getElementById('boss'), bossFill:document.getElementById('bossFill'),
+  swipe:document.getElementById('swipe'), hud:document.getElementById('hud'),
+  flash:document.getElementById('flash'),
+  cardStart:document.getElementById('cardStart'), cardLose:document.getElementById('cardLose'),
+  cardWin:document.getElementById('cardWin'), winNote:document.getElementById('winNote'),
+  ticks:document.getElementById('trackTicks'),
+  loseNum:document.getElementById('loseNum'), loseNote:document.getElementById('loseNote'),
+  coins:document.getElementById('coins'), coinChip:document.getElementById('coinChip'),
+  bankNum:document.getElementById('bankNum'), runlog:document.getElementById('runlog'),
+  carry:document.getElementById('carry'), savenote:document.getElementById('savenote'),
+  cardPause:document.getElementById('cardPause'), pauseNote:document.getElementById('pauseNote'),
+  btnPause:document.getElementById('btnPause'),
+  btnArmoury:document.getElementById('btnArmoury'), bossName:document.getElementById('bossName'),
+  btnShield:document.getElementById('btnShield'), btnShieldN:document.getElementById('btnShieldN'),
+  zoneChip:document.getElementById('zoneChip'),
+  cardShop:document.getElementById('cardShop'), shopList:document.getElementById('shopList'),
+  shopNote:document.getElementById('shopNote'),
+  cardFeedback:document.getElementById('cardFeedback'), fbText:document.getElementById('fbText'),
+  fbCats:document.getElementById('fbCats'), fbDiag:document.getElementById('fbDiag'),
+  fbDiagText:document.getElementById('fbDiagText'), fbMsg:document.getElementById('fbMsg'),
+  codeInput:document.getElementById('codeInput'), codeMsg:document.getElementById('codeMsg'),
+  shopBank:document.getElementById('shopBank'), shieldRow:document.getElementById('shieldRow'),
+  winPay:document.getElementById('winPay'), losePay:document.getElementById('losePay'),
+  loseSub:document.getElementById('loseSub'), tallyBox:document.getElementById('tally'), tallyLabel:document.getElementById('tallyLabel')
+};
+
+// Fills once, left to right, across all twelve walls — it never resets.
+function setProgress(){
+  let frac = 0;
+  if(state === S.RUN && boss && bossZ > sectionStart)
+    frac = Math.max(0, Math.min(1, (pz - sectionStart)/(bossZ - sectionStart)));
+  else if(state === S.CLASH) frac = .99;
+  const overall = Math.min(1, (wallsBroken + frac) / FINAL_WALL);
+  el.fill.style.right = (100 - overall*100) + '%';
+}
+
+/* ============================================================
+   SAVE — persists the bank and a per-run log between sessions.
+   Uses the artifact storage API when it exists and falls back to
+   memory-only when it doesn't, so the game never breaks on either.
+   ============================================================ */
+const SAVE = (function(){
+  const KEY = 'gaterush:save';
+  const has = typeof window !== 'undefined' && window.storage && typeof window.storage.get === 'function';
+  let data = {bank:0, bestWalls:0, runs:[], up:{}, codes:[]};
+  let dirty = false;
+
+  async function load(){
+    if(!has) return data;
+    try{
+      const r = await window.storage.get(KEY);
+      if(r && r.value){
+        const p = JSON.parse(r.value);
+        data = {
+          bank: Math.max(0, p.bank|0),
+          bestWalls: Math.max(0, p.bestWalls|0),
+          runs: Array.isArray(p.runs) ? p.runs.slice(-10) : [],
+          up: (p.up && typeof p.up === 'object') ? p.up : {},
+          codes: Array.isArray(p.codes) ? p.codes : []
+        };
+      }
+    }catch(e){ /* first run, or storage unavailable — keep defaults */ }
+    return data;
+  }
+  async function flush(){
+    if(!has || !dirty) return;
+    dirty = false;
+    try{ await window.storage.set(KEY, JSON.stringify(data)); }
+    catch(e){ /* saving is best-effort; never interrupt play */ }
+  }
+  function get(){ return data; }
+  function record(run){
+    data.runs.push(run);
+    if(data.runs.length > 10) data.runs.shift();
+    if(run.walls > data.bestWalls) data.bestWalls = run.walls;
+    dirty = true;
+    flush();
+  }
+  function setBank(v){ data.bank = Math.max(0, Math.round(v)); dirty = true; flush(); }
+  function setUpgrades(o){ data.up = o || {}; dirty = true; flush(); }
+  function isRedeemed(c){ return data.codes.indexOf(c) >= 0; }
+  function redeem(c){ if(isRedeemed(c)) return false; data.codes.push(c); dirty = true; flush(); return true; }
+  return {load, get, record, setBank, setUpgrades, isRedeemed, redeem, available: !!has};
+})();
+
+/* ============================================================
+   SHOP — coins buy permanent upgrades. Levels persist with the bank.
+   Every effect reads through SH.x() so the game logic stays readable.
+   ============================================================ */
+const UPGRADES = [
+  { id:'squad', cat:'Army', name:'Starting Squad', unit:'runners',
+    blurb:'Begin every run with a bigger crowd.',
+    costs:[400, 1200, 3200, 8000, 20000],
+    vals:[5, 8, 12, 18, 26, 40],
+    show:v=>v + ' runners' },
+
+  { id:'siege', cat:'Army', name:'Siege Ram', unit:'toll',
+    blurb:'A stronger army breaks walls cheaper — every toll costs less.',
+    costs:[600, 1800, 4500, 11000, 26000],
+    vals:[0, .06, .12, .18, .24, .30],
+    show:v=>v ? '−' + Math.round(v*100) + '% wall toll' : 'no reduction' },
+
+  { id:'shield', cat:'Defence', name:'Shield Wall', unit:'blocks',
+    blurb:'Charges you raise with Space. A raised shield blocks one bad gate.',
+    costs:[1500, 6000, 18000],
+    vals:[0, 1, 2, 3],
+    show:v=>v ? v + ' charge' + (v>1?'s':'') + ' per run' : 'none' },
+
+  { id:'form', cat:'Defence', name:'Formation', unit:'hazard',
+    blurb:'Tighter ranks lose fewer runners to saw-bars.',
+    costs:[350, 1000, 2600, 6500, 15000],
+    vals:[.22, .19, .16, .13, .10, .07],
+    show:v=>Math.round(v*100) + '% lost per hazard' },
+
+  { id:'guard', cat:'Defence', name:'Vanguard', unit:'clash',
+    blurb:'Front ranks hold better against enemy packs.',
+    costs:[350, 1000, 2600, 6500, 15000],
+    vals:[.20, .17, .14, .11, .08, .05],
+    show:v=>Math.round(v*100) + '% lost per pack' },
+
+  { id:'fortune', cat:'Coin', name:'Fortune', unit:'coins',
+    blurb:'Every wall pays out more.',
+    costs:[800, 2400, 6000, 14000, 32000],
+    vals:[0, .12, .24, .36, .48, .60],
+    show:v=>v ? '+' + Math.round(v*100) + '% coins' : 'standard payout' },
+
+  { id:'insure', cat:'Coin', name:'War Chest', unit:'penalty',
+    blurb:'Softens the coin penalty when a run ends early.',
+    costs:[1000, 3500, 10000],
+    vals:[.25, .17, .10, .04],
+    show:v=>Math.round(v*100) + '% penalty on death' },
+
+  { id:'rally', cat:'Army', name:'Rally Cry',
+    blurb:'The opening gates after each wall always offer a multiplier.',
+    costs:[1500, 6000],
+    vals:[0, 1, 2],
+    show:v=>v ? 'first ' + v + ' row' + (v>1?'s':'') + ' guaranteed' : 'no guarantee' },
+
+  { id:'scout', cat:'Defence', name:'Scout',
+    blurb:'Gate hints keep working for longer before they fade out.',
+    costs:[1600, 5500],
+    vals:[0, 1, 2],
+    show:v=>'hints through wall ' + (4 + v) },
+
+  { id:'brake', cat:'Defence', name:'Governor',
+    blurb:'Holds the track back, buying you time to read each gate.',
+    costs:[1000, 3200, 9000],
+    vals:[0, 0.7, 1.4, 2.0],
+    show:v=>v ? '−' + v.toFixed(1) + ' track speed' : 'full speed' },
+
+  { id:'hold', cat:'Defence', name:'Long Guard',
+    blurb:'Your raised shield stays up longer before it lapses.',
+    costs:[1200, 4000, 11000],
+    vals:[0, 2, 4, 7],
+    show:v=>(6 + v) + 's raised' },
+
+  { id:'revive', cat:'Defence', name:'Second Wind',
+    blurb:'A wiped crowd rallies instead of ending the run. Not at a wall.',
+    costs:[9000],
+    vals:[0, 1],
+    show:v=>v ? v + ' rally per run' : 'none' },
+
+  { id:'tithe', cat:'Coin', name:'Tithe',
+    blurb:'Every gate you read correctly pays a small purse.',
+    costs:[700, 2100, 5500, 13000],
+    vals:[0, 1, 2, 4, 7],
+    show:v=>v ? '+' + v + ' coins per good gate' : 'nothing per gate' }
+];
+
+/* Coupon codes. Each is single-use and the redemption is stored with the save,
+   so a code can't be farmed by reopening the shop. Matching is case- and
+   space-insensitive. */
+const COUPONS = {
+  'GATERUSH':   { coins: 2500,  label: 'Welcome bonus' },
+  'FIRSTWALL':  { coins: 1000,  label: 'Starter coins' },
+  'MULTIPLY':   { coins: 5000,  label: 'Multiplier fund' },
+  'CITADEL':    { coins: 20000, label: 'Citadel grant' },
+  'SHIELDWALL': { coins: 7500,  label: 'Armourer favour' },
+  'NEONFLATS':  { coins: 3000,  label: 'Zone I cache' },
+  'EMBERREACH': { coins: 4000,  label: 'Zone II cache' },
+  'FROSTLINE':  { coins: 6000,  label: 'Zone III cache' },
+  'THEHOLLOW':  { coins: 9000,  label: 'Zone IV cache' },
+  'SIEGERAM':   { coins: 12000, label: 'Siege stipend' },
+  'BIGARMY':    { coins: 15000, label: 'Conscription drive' },
+  'GOLDRUSH':   { coins: 50000, label: 'Treasury raid' }
+};
+function normaliseCode(v){ return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''); }
+
+const SH = (function(){
+  let owned = {};
+  function lvl(id){ return owned[id] || 0; }
+  function def(id){ return UPGRADES.find(u=>u.id===id); }
+  function val(id){ const u = def(id); return u.vals[Math.min(lvl(id), u.vals.length-1)]; }
+  function maxed(id){ return lvl(id) >= def(id).costs.length; }
+  function cost(id){ return maxed(id) ? null : def(id).costs[lvl(id)]; }
+  function setAll(o){ owned = Object.assign({}, o||{}); }
+  function all(){ return Object.assign({}, owned); }
+  function buy(id){
+    const c = cost(id);
+    if(c === null || bank < c) return false;
+    bank -= c;
+    owned[id] = lvl(id) + 1;
+    return true;
+  }
+  return {lvl, def, val, maxed, cost, buy, setAll, all,
+          // named accessors used by the game loop
+          squad:()=>val('squad'), siege:()=>val('siege'), shield:()=>val('shield'),
+          form:()=>val('form'),  guard:()=>val('guard'), fortune:()=>val('fortune'),
+          penalty:()=>val('insure'), rally:()=>val('rally'), scout:()=>val('scout'),
+          brake:()=>val('brake'), hold:()=>val('hold'), revive:()=>val('revive'),
+          tithe:()=>val('tithe')};
+})();
+
+function codeMessage(txt, ok){
+  el.codeMsg.textContent = txt;
+  el.codeMsg.classList.remove('good','bad');
+  el.codeMsg.classList.add('on', ok ? 'good' : 'bad');
+  clearTimeout(codeMessage.t);
+  codeMessage.t = setTimeout(()=>el.codeMsg.classList.remove('on'), 4200);
+}
+
+function redeemCode(){
+  const raw = el.codeInput.value;
+  const code = normaliseCode(raw);
+  if(!code){ codeMessage('Enter a code', false); AUD.deny(); return; }
+  const c = COUPONS[code];
+  if(!c){ codeMessage('“' + code + '” is not a valid code', false); AUD.deny(); el.codeInput.select(); return; }
+  if(SAVE.isRedeemed(code)){ codeMessage('“' + code + '” has already been used', false); AUD.deny(); return; }
+  SAVE.redeem(code);
+  bank += c.coins;
+  SAVE.setBank(bank);
+  el.codeInput.value = '';
+  codeMessage(c.label + ' — ' + fmt(c.coins) + ' coins added', true);
+  AUD.coins(true);
+  el.coinChip.classList.remove('bump'); void el.coinChip.offsetWidth;
+  el.coinChip.classList.add('bump');
+  renderShop(); refreshBank();
+}
+
+/* ============================================================
+   FEEDBACK — builds a prefilled mailto:. There's no server here, so this
+   hands the message to the player's own mail client; a clipboard fallback
+   covers devices where mailto: isn't registered.
+   ============================================================ */
+const FEEDBACK_TO = 'aaryankandoi@gmail.com';
+const GAME_VERSION = '1.0';
+let fbCat = 'Bug', fbReturn = null;
+
+function diagnostics(){
+  const ups = UPGRADES.map(u=>u.id + ':' + SH.lvl(u.id)).join(' ');
+  const d = SAVE.get();
+  return [
+    'Gate Rush v' + GAME_VERSION,
+    'Wall: ' + wallNo + '/' + FINAL_WALL + '  (best ' + (d.bestWalls||0) + ')',
+    'Runners: ' + fmt(count) + '   Bank: ' + fmt(bank),
+    'Upgrades: ' + ups,
+    'Screen: ' + innerWidth + 'x' + innerHeight + ' @' + (devicePixelRatio||1) + 'x',
+    'Storage: ' + (SAVE.available ? 'persistent' : 'session only'),
+    'UA: ' + navigator.userAgent
+  ].join('\n');
+}
+
+function feedbackBody(){
+  const txt = el.fbText.value.trim();
+  let body = txt || '(no message)';
+  if(el.fbDiag.checked) body += '\n\n---- run details ----\n' + diagnostics();
+  return body;
+}
+
+function fbMessage(t, ok){
+  el.fbMsg.textContent = t;
+  el.fbMsg.classList.remove('good','bad');
+  el.fbMsg.classList.add('on', ok ? 'good' : 'bad');
+  clearTimeout(fbMessage.t);
+  fbMessage.t = setTimeout(()=>el.fbMsg.classList.remove('on'), 5000);
+}
+
+function sendFeedback(){
+  if(!el.fbText.value.trim()){ fbMessage('Write something first', false); AUD.deny(); return; }
+  const subject = 'Gate Rush feedback — ' + fbCat;
+  const url = 'mailto:' + FEEDBACK_TO +
+              '?subject=' + encodeURIComponent(subject) +
+              '&body=' + encodeURIComponent(feedbackBody());
+  AUD.click();
+  try{
+    window.location.href = url;
+    fbMessage('Opening your email app…', true);
+  }catch(e){
+    fbMessage('Could not open email — use Copy instead', false);
+  }
+}
+
+function copyFeedback(){
+  if(!el.fbText.value.trim()){ fbMessage('Write something first', false); AUD.deny(); return; }
+  const text = 'To: ' + FEEDBACK_TO + '\nSubject: Gate Rush feedback — ' + fbCat +
+               '\n\n' + feedbackBody();
+  const done = ()=>{ fbMessage('Copied — paste it into an email to ' + FEEDBACK_TO, true); AUD.buy(); };
+  const failed = ()=>fbMessage('Copy failed — select the text manually', false);
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(failed);
+  } else {
+    // older browsers: bounce it through a temporary textarea
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      done();
+    }catch(e){ failed(); }
+  }
+}
+
+function openFeedback(){
+  const midRun = pausable();
+  if(midRun) setPaused(true);
+  fbReturn = midRun ? el.cardPause
+    : ([el.cardStart, el.cardWin, el.cardLose].find(c=>c.classList.contains('on')) || el.cardStart);
+  el.fbMsg.classList.remove('on');
+  el.fbDiagText.textContent = diagnostics();
+  el.fbDiagText.classList.toggle('on', el.fbDiag.checked);
+  AUD.click();
+  showCard(el.cardFeedback);
+  setTimeout(()=>el.fbText.focus(), 60);
+}
+function closeFeedback(){ AUD.click(); showCard(fbReturn || el.cardStart); }
+
+function renderShop(){
+  const cats = ['Army','Defence','Coin'];
+  const rows = cats.map(cat=>{
+    const items = UPGRADES.filter(u=>u.cat===cat);
+    const owned = items.reduce((a,u)=>a+SH.lvl(u.id),0);
+    const total = items.reduce((a,u)=>a+u.costs.length,0);
+    return '<div class="ucat"><span>' + cat + '</span><span>' + owned + '/' + total + '</span></div>' +
+      items.map(u=>{
+    const l = SH.lvl(u.id), max = u.costs.length, c = SH.cost(u.id);
+    const pips = Array.from({length:max}, (_,i)=>
+      '<i class="' + (i < l ? 'f' : '') + '"></i>').join('');
+    const cur  = u.show(u.vals[Math.min(l, u.vals.length-1)]);
+    const next = l < max ? u.show(u.vals[l+1]) : null;
+    const afford = c !== null && bank >= c;
+    const btn = c === null
+      ? '<span class="umax">Maxed</span>'
+      : '<button class="ubuy' + (afford ? '' : ' no') + '" data-id="' + u.id + '">' +
+        '<span class="cico"></span>' + fmt(c) + '</button>';
+    return '<div class="urow">' +
+      '<div class="uhead"><span class="uname">' + u.name + '</span><span class="upips">' + pips + '</span></div>' +
+      '<div class="ublurb">' + u.blurb + '</div>' +
+      '<div class="ufoot"><span class="ustat">' + cur +
+        (next ? ' <em>→ ' + next + '</em>' : '') + '</span>' + btn + '</div>' +
+    '</div>';
+      }).join('');
+  }).join('');
+  el.shopList.innerHTML = rows;
+  el.shopBank.textContent = fmt(bank);
+  el.shopList.querySelectorAll('.ubuy').forEach(b=>{
+    b.onclick = ()=>{
+      const id = b.dataset.id;
+      if(SH.buy(id)){
+        AUD.buy();
+        SAVE.setBank(bank);
+        SAVE.setUpgrades(SH.all());
+        renderShop(); refreshBank();
+      } else {
+        AUD.deny();
+        b.classList.remove('shakeno'); void b.offsetWidth; b.classList.add('shakeno');
+      }
+    };
+  });
+}
+
+/* Coins pay out on the SURVIVORS — the crowd left after the wall has taken its
+   toll — so a wall you barely scrape through pays far less than one you
+   overwhelm. Square-root scaling keeps the numbers readable when the crowd is
+   in the millions while still rewarding a big army. */
+function payout(survivors, wallNo, isFinal){
+  const base = Math.sqrt(Math.max(0, survivors)) * (1 + wallNo*0.12) * (1 + runUp.fortune);
+  return Math.max(1, Math.floor(base * (isFinal ? 3 : 1)));
+}
+
+/* The chip shows the BANK — a number that persists across runs — with the
+   at-risk carry called out beside it. Rolling toward bank+coins means the
+   total never snaps back to zero when a new run starts. */
+function tickCoins(dt){
+  const target = bank + coins;
+  if(coinShown !== target){
+    const diff = target - coinShown;
+    coinShown = Math.abs(diff) < 2 ? target
+              : Math.round(coinShown + diff * Math.min(1, dt*6) + Math.sign(diff));
+    el.coins.textContent = fmt(coinShown);
+  }
+  const want = coins > 0 ? '+' + fmt(coins) : '';
+  if(el.carry.textContent !== want){
+    el.carry.textContent = want;
+    el.carry.classList.toggle('on', coins > 0);
+  }
+}
+
+function awardCoins(survivors, isFinal, z){
+  const got = payout(survivors, wallNo, isFinal);
+  coins += got;
+  el.coinChip.classList.remove('bump'); void el.coinChip.offsetWidth;
+  el.coinChip.classList.add('bump');
+  el.coinChip.classList.add('risk');
+  el.coinChip.title = 'Earned this run — keep 75% if you die, 100% if you finish';
+  const v = new THREE.Vector3(0, 5.2, -z).project(camera);
+  const d = document.createElement('div');
+  d.className = 'coinfloat';
+  d.innerHTML = '<span class="cico"></span>+' + fmt(got);
+  d.style.left = ((v.x*.5+.5)*innerWidth)+'px';
+  d.style.top  = ((-v.y*.5+.5)*innerHeight)+'px';
+  el.hud.appendChild(d);
+  setTimeout(()=>d.remove(), 1300);
+  AUD.coins(isFinal);
+  return got;
+}
+
+const pausable = ()=> state === S.RUN || state === S.CLASH || state === S.BREAK;
+
+const shopOpen  = ()=> el.cardShop.classList.contains('on');
+// reachable from the menu, an end card, or mid-run (which pauses first)
+const shoppable = ()=> (state === S.MENU || state === S.OVER || pausable()) && !shopOpen();
+function canAfford(){
+  for(const u of UPGRADES){ const c = SH.cost(u.id); if(c !== null && bank >= c) return true; }
+  return false;
+}
+let armBtnKey = '';
+function syncArmouryBtn(){
+  const ok = shoppable(), aff = ok && canAfford(), inrun = pausable();
+  const k = (ok?'1':'0') + (aff?'a':'-') + (inrun?'r':'m');
+  if(k === armBtnKey) return;
+  armBtnKey = k;
+  el.btnArmoury.classList.toggle('on', ok);
+  el.btnArmoury.classList.toggle('can', aff);
+  el.btnArmoury.classList.toggle('inrun', inrun);   // moves it to the top-left
+}
+
+// keeps the on-screen control in sync without touching the DOM every frame
+let pauseBtnKey = '';
+function syncPauseBtn(){
+  const k = (pausable()?'1':'0') + (paused?'p':'r');
+  if(k === pauseBtnKey) return;
+  pauseBtnKey = k;
+  el.btnPause.classList.toggle('on', pausable());
+  el.btnPause.classList.toggle('paused', paused);
+  el.btnPause.setAttribute('aria-label', paused ? 'Resume' : 'Pause');
+}
+
+function setPaused(on){
+  if(on === paused || (on && !pausable())) return;
+  paused = on;
+  if(paused){
+    dragging = false;                    // drop any in-flight drag
+    for(const k in keys) keys[k] = false;
+    AUD.pause();
+    el.pauseNote.textContent = 'Wall ' + wallNo + ' of ' + FINAL_WALL + ' · ' +
+      fmt(count) + ' runners · ' + fmt(coins) + ' coins earned this run';
+    showCard(el.cardPause);
+  } else {
+    AUD.unpause();
+    showCard(null);
+    last = performance.now();            // don't bank up a huge dt while paused
+  }
+}
+function togglePause(){ setPaused(!paused); }
+
+function refreshBank(){
+  el.bankNum.textContent = fmt(bank);
+  el.savenote.textContent = SAVE.available
+    ? 'Bank saved between sessions'
+    : 'Bank saved for this session only';
+  const runs = SAVE.get().runs;
+  if(!runs.length){ el.runlog.innerHTML = ''; return; }
+  let html = '<div class="hdr">Recent runs</div>';
+  for(let i=runs.length-1; i>=0; i--){
+    const r = runs[i];
+    const wall = r.won ? 'Citadel' : 'Wall ' + String(r.walls).padStart(2,'0');
+    const amt  = r.coins >= 0 ? '+' + fmt(r.coins) : '−' + fmt(-r.coins);
+    html += '<div class="r' + (r.won?' win':'') + '"><span>' + wall + '</span><span>' + amt + '</span></div>';
+  }
+  el.runlog.innerHTML = html;
+}
+
+/* Second Wind catches a mid-run wipe only. Arriving short at a wall is a
+   different failure and stays final, so the upgrade can't trivialise the
+   Citadel. Restores a slice of what the section started with. */
+function tryRevive(){
+  if(revives <= 0 || state !== S.RUN) return false;
+  revives--;
+  const n = Math.max(8, Math.round(sectionStartCount * 0.4));
+  setCount(n);
+  banner('Second wind — ' + fmt(n) + ' runners rally');
+  burst(px, 1.6, pz, COL.cyan, 70, 18);
+  shake = .9;
+  AUD.revive();
+  syncShields();
+  return true;
+}
+
+function armShield(){
+  if(state !== S.RUN || paused) return false;
+  if(shieldT > 0) return false;               // already up
+  if(SH.shield() === 0){                      // upgrade not owned yet
+    AUD.deny();
+    banner('Shield Wall — buy it in the armoury');
+    return false;
+  }
+  if(shields <= 0){ AUD.deny(); banner('No shield charges left'); return false; }
+  shields--;
+  shieldT = SHIELD_BASE + runUp.hold;
+  syncShields();
+  AUD.shieldUp();
+  burst(px, 1.4, pz, COL.ice, 26, 9);
+  return true;
+}
+
+function syncShields(){
+  const max = SH.shield();
+  let html = '';
+  for(let i=0;i<max;i++) html += '<i class="' + (i < shields ? '' : 'spent') + '"></i>';
+  el.shieldRow.innerHTML = html;
+  el.shieldRow.classList.toggle('up', shieldT > 0);
+}
+
+/* Driven every frame rather than on events, so it can't depend on the order
+   things happen in startRun. Shown for the whole run even with no charges —
+   a control you can't see is a control that doesn't exist. */
+let shieldBtnKey = '';
+function syncShieldBtn(){
+  const max    = SH.shield();
+  const inRun  = state === S.RUN;
+  const active = shieldT > 0;
+  const usable = inRun && shields > 0 && !active;
+  const k = [inRun?1:0, max, shields, active?1:0, usable?1:0].join('|');
+  if(k === shieldBtnKey) return;
+  shieldBtnKey = k;
+  el.btnShield.classList.toggle('on', inRun);
+  el.btnShield.classList.toggle('ready', usable);
+  el.btnShield.classList.toggle('active', active);
+  el.btnShield.classList.toggle('locked', inRun && max === 0);
+  el.btnShieldN.textContent = max === 0 ? '' : String(shields);
+  el.btnShield.setAttribute('aria-label',
+    max === 0 ? 'Shield Wall — buy in the armoury'
+    : active  ? 'Shield raised'
+    : shields > 0 ? 'Raise shield, ' + shields + ' left'
+    : 'No shield charges left');
+}
+function hideShieldBtn(){
+  shieldBtnKey = '';
+  el.btnShield.classList.remove('on','ready','active','locked');
+}
+
+function hidePauseBtn(){
+  pauseBtnKey = '';
+  el.btnPause.classList.remove('on','paused');
+}
+
+function showCard(c){
+  [el.cardStart, el.cardWin, el.cardLose, el.cardPause, el.cardShop, el.cardFeedback].forEach(x=>x.classList.remove('on'));
+  if(c) c.classList.add('on');
+}
+function banner(txt){
+  el.flash.textContent = txt;
+  el.flash.classList.remove('go'); void el.flash.offsetWidth;
+  el.flash.classList.add('go');
+}
+
+function setCount(n, kind){
+  const prev = count;
+  count = (isFinite(n) && !isNaN(n)) ? Math.max(0, Math.min(COUNT_MAX, Math.floor(n))) : 0;
+  if(count > peak){ peak = count; el.best.textContent = fmt(peak); }
+  el.tally.textContent = fmt(count);
+  el.tally.classList.remove('pop','hurt'); void el.tally.offsetWidth;
+  el.tally.classList.add('pop');
+  if(kind === 'bad') el.tally.classList.add('hurt');
+  setTimeout(()=>el.tally.classList.remove('pop'), 110);
+  if(kind === 'bad') setTimeout(()=>el.tally.classList.remove('hurt'), 420);
+  if(kind === 'good' && count > prev*1.6){
+    const g = document.createElement('div');
+    g.className='ghost'; g.textContent = fmt(count);
+    el.hud.appendChild(g);
+    setTimeout(()=>g.remove(), 600);
+  }
+}
+function setCountQuiet(n){
+  count = Math.max(0, n);
+  el.tally.textContent = fmt(count);
+}
+
+function floatText(txt, color, x, z, y){
+  const v = new THREE.Vector3(x, y||3.4, -z).project(camera);
+  const d = document.createElement('div');
+  d.className='float'; d.style.color = hex(color);
+  d.style.left = ((v.x*.5+.5)*innerWidth)+'px';
+  d.style.top  = ((-v.y*.5+.5)*innerHeight)+'px';
+  d.textContent = txt;
+  el.hud.appendChild(d);
+  setTimeout(()=>d.remove(), 850);
+}
+
+function startRun(){
+  wipeAll();
+  snapshotUpgrades();
+  count = SH.squad(); peak = 0; wallsBroken = 0; wallNo = 0;
+  shields = SH.shield();
+  shieldT = 0; dome.visible = domeRing.visible = false;
+  coins = 0;                      // carry resets; the bank carries over
+  coinShown = bank;
+  el.coins.textContent = fmt(bank);
+  el.carry.textContent = ''; el.carry.classList.remove('on');
+  syncShields();
+  el.coinChip.classList.remove('risk');
+  campaignDone = false; speed = 15.5; paused = false;
+  planWallColors();
+  zoneIdx = -1;
+  px = 0; targetX = 0; pz = 0; nextZ = 0; clashT = 0; breakT = 0;
+  for(let i=0;i<chunks.length;i++){
+    chunks[i].userData.tz = (i-2)*CHUNK;
+    chunks[i].position.z = -chunks[i].userData.tz;
+  }
+  setCount(SH.squad());
+  buildSection();
+  state = S.RUN;
+  el.boss.classList.remove('on');
+  el.swipe.classList.add('on');
+  showCard(null);
+  setTimeout(()=>el.swipe.classList.remove('on'), 2600);
+  AUD.init(); AUD.resume(); AUD.setLayer(1); AUD.play(); AUD.wind(1);
+}
+
+function finish(){
+  state = S.OVER;
+  hidePauseBtn();
+  el.shieldRow.innerHTML = ''; hideShieldBtn();
+  const earned = coins;
+  bank += earned;                     // reaching the Citadel banks the carry
+  coins = 0;                          // settled — clearing it stops a double-count
+  SAVE.setBank(bank);
+  SAVE.record({walls:FINAL_WALL, coins:earned, won:true});
+  AUD.stop(); AUD.wind(0); AUD.victory();
+  el.winPay.textContent = '+' + fmt(earned) + ' banked · ' + fmt(bank) + ' total';
+  refreshBank();
+  el.boss.classList.remove('on');
+  el.winNote.textContent = 'All ' + FINAL_WALL + ' walls down. ' + fmt(count) +
+    ' runners still standing at the end, off a peak crowd of ' + fmt(peak) + '.';
+  showCard(el.cardWin);
+}
+
+function endRun(atWall){
+  state = S.OVER;
+  hidePauseBtn();
+  el.shieldRow.innerHTML = ''; hideShieldBtn();
+  // Dying costs a 25% penalty on what you earned this run — you keep the rest.
+  // Finishing the campaign is what pays out in full.
+  const earned = coins;
+  const toll   = Math.floor(earned * runUp.penalty);
+  const kept   = earned - toll;
+  bank += kept;
+  coins = 0;                          // settled into the bank
+  SAVE.setBank(bank);
+  SAVE.record({walls:wallsBroken, coins:kept, won:false});
+  AUD.fail();
+  el.losePay.textContent = earned > 0
+    ? '+' + fmt(kept) + ' kept · −' + fmt(toll) + ' penalty · ' + fmt(bank) + ' total'
+    : 'Nothing earned · ' + fmt(bank) + ' banked';
+  refreshBank();
+  el.boss.classList.remove('on');
+  el.loseNum.textContent = String(wallsBroken);
+  el.loseSub.textContent = 'of ' + FINAL_WALL + ' walls broken';
+  el.loseNote.textContent = atWall
+    ? 'Wall ' + wallNo + ' wanted ' + fmt(boss ? boss.req : 0) + ' runners and you arrived short. Peak crowd: ' + fmt(peak) + '.'
+    : 'The crowd ran out on the approach to wall ' + wallNo + '. Peak crowd: ' + fmt(peak) + '.';
+  showCard(el.cardLose);
+}
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+let dragging=false, lastPX=0;
+const STEER = ROAD_W/2 - .9;
+let paused = false;
+const steerable = ()=> !paused && (state === S.RUN || state === S.BREAK);
+
+addEventListener('pointerdown', e=>{
+  AUD.init(); AUD.resume();
+  if(state === S.MENU || state === S.OVER){ AUD.menu(); AUD.play(); }
+  if(e.target && e.target.closest && e.target.closest('#btnMute, #btnPause, #btnArmoury, #btnShield, .card')) return;
+  if(steerable()){ dragging=true; lastPX=e.clientX; }
+});
+addEventListener('pointermove', e=>{
+  if(!dragging || !steerable()) return;
+  targetX += (e.clientX - lastPX) * (ROAD_W / Math.min(innerWidth, 620));
+  targetX = Math.max(-STEER, Math.min(STEER, targetX));
+  lastPX = e.clientX;
+  e.preventDefault();
+}, {passive:false});
+addEventListener('pointerup', ()=>dragging=false);
+addEventListener('pointercancel', ()=>dragging=false);
+
+const keys={};
+addEventListener('keydown', e=>{
+  keys[e.key]=true;
+  if(e.key===' '){
+    e.preventDefault();
+    if(state===S.MENU || state===S.OVER) startRun();
+    else armShield();
+  }
+  if(e.key==='m' || e.key==='M') setMute();
+  if(e.key==='p' || e.key==='P'){ e.preventDefault(); togglePause(); }
+  if(e.key==='a' || e.key==='A'){
+    e.preventDefault();
+    if(el.cardShop.classList.contains('on')) closeShop(); else openShop();
+  }
+  if(e.key==='Escape' && paused) setPaused(false);
+  else if(e.key==='Escape' && el.cardShop.classList.contains('on')) closeShop();
+  else if(e.key==='Escape' && el.cardFeedback.classList.contains('on')) closeFeedback();
+});
+addEventListener('keyup', e=>keys[e.key]=false);
+const btnMute = document.getElementById('btnMute');
+function setMute(){
+  const off = AUD.toggleMute();
+  btnMute.classList.toggle('off', off);
+  btnMute.querySelector('b').textContent = off ? 'OFF' : 'ON';
+}
+btnMute.onclick = setMute;
+function toMenu(){
+  AUD.click();
+  refreshBank();
+  showCard(el.cardStart);
+}
+document.getElementById('btnResume').onclick = ()=>{ AUD.click(); setPaused(false); };
+el.btnPause.addEventListener('click', ()=>{ AUD.click(); togglePause(); });
+document.getElementById('btnMenuW').onclick = toMenu;
+document.getElementById('btnMenuL').onclick = toMenu;
+let shopReturn = null;             // card to restore when the armoury closes
+function openShop(){
+  if(!shoppable()) return;
+  const midRun = pausable();
+  if(midRun) setPaused(true);      // never leave the run live behind the shop
+  shopReturn = midRun
+    ? el.cardPause
+    : ([el.cardStart, el.cardWin, el.cardLose].find(c=>c.classList.contains('on')) || el.cardStart);
+  el.shopNote.classList.toggle('on', midRun);
+  el.codeInput.value = ''; el.codeMsg.classList.remove('on');
+  AUD.click(); renderShop(); showCard(el.cardShop);
+}
+document.getElementById('btnShop').onclick = openShop;
+el.btnArmoury.addEventListener('click', openShop);
+el.btnShield.addEventListener('click', armShield);
+document.getElementById('btnRedeem').onclick = redeemCode;
+document.getElementById('btnFeedback').onclick  = openFeedback;
+document.getElementById('btnFeedbackL').onclick = openFeedback;
+document.getElementById('btnFbSend').onclick    = sendFeedback;
+document.getElementById('btnFbCopy').onclick    = copyFeedback;
+document.getElementById('btnFbBack').onclick    = closeFeedback;
+el.fbCats.addEventListener('click', e=>{
+  const b = e.target.closest('.fbcat'); if(!b) return;
+  fbCat = b.dataset.c;
+  el.fbCats.querySelectorAll('.fbcat').forEach(x=>x.classList.toggle('on', x===b));
+  AUD.click();
+});
+el.fbDiag.addEventListener('change', ()=>{
+  el.fbDiagText.textContent = diagnostics();
+  el.fbDiagText.classList.toggle('on', el.fbDiag.checked);
+});
+// typing must never reach the game's A / P / M shortcuts
+el.fbText.addEventListener('keydown', e=>e.stopPropagation());
+el.fbText.addEventListener('keyup',   e=>e.stopPropagation());
+el.codeInput.addEventListener('keydown', e=>{
+  e.stopPropagation();                       // don't let A/P/M reach the game
+  if(e.key === 'Enter') redeemCode();
+});
+el.codeInput.addEventListener('keyup', e=>e.stopPropagation());
+function closeShop(){ AUD.click(); refreshBank(); showCard(shopReturn || el.cardStart); }
+document.getElementById('btnShopBack').onclick = closeShop;
+document.getElementById('btnStart').onclick = ()=>{ AUD.click(); startRun(); };
+document.getElementById('btnRetry').onclick = ()=>{ AUD.click(); startRun(); };
+document.getElementById('btnAgain').onclick = ()=>{ AUD.click(); startRun(); };
+
+/* ============================================================
+   UPDATE
+   ============================================================ */
+function applyOp(p){
+  let n;
+  if(p.op==='x')       n = count * p.val;
+  else if(p.op==='/')  n = Math.floor(count / p.val);
+  else if(p.op==='%+') n = Math.floor(count * (1 + p.val/100));
+  else                 n = Math.floor(count * (1 - p.val/100));
+  let kind = n >= count ? 'good' : 'bad';
+  if(kind === 'bad' && shieldT > 0){        // a raised shield eats the hit entirely
+    shieldT = 0;
+    syncShields();
+    floatText('BLOCKED', COL.ice, p.x, pz, 3.6);
+    burst(p.x, 2.4, pz, COL.ice, 30, 11);
+    AUD.block();
+    shake = .2;
+    return;
+  }
+  setCount(n, kind);
+  floatText(p.label, kind==='good'?COL.cyan:COL.magenta, p.x, pz, 3.6);
+  burst(p.x, 2.2, pz, kind==='good'?COL.cyan:COL.magenta, 26, 9);
+  AUD.gate(kind==='good', p.op==='x' ? p.val : 1.6);
+  if(kind === 'good' && runUp.tithe){
+    coins += Math.max(1, Math.round(runUp.tithe * (1 + wallNo*0.4)));
+  }
+  if(kind!=='good') shake = .35;
+  if(count <= 0 && !tryRevive()) endRun(false);
+}
+
+function update(dt){
+  clock += dt;
+
+  if(steerable()){
+    if(keys.ArrowLeft || keys.a) targetX -= 15*dt;
+    if(keys.ArrowRight || keys.d) targetX += 15*dt;
+    targetX = Math.max(-STEER, Math.min(STEER, targetX));
+    px += (targetX - px) * Math.min(1, dt*11);
+  }
+
+  if(state === S.RUN){
+    const prevZ = pz;
+    pz += speed*dt;
+
+    // Flip pending rows once the runner is close, then slide panels to place.
+    for(const g of gates){
+      if(g.done) continue;
+      const dz = g.z - pz;
+      if(g.marker){
+        g.marker.position.x = Math.sin(clock*3.4)*(ROAD_W/2 - 1.6);
+        g.marker.material.emissiveIntensity = g.flipsLeft > 0 ? 2.4 + Math.sin(clock*8)*1.2 : .4;
+      }
+      /* First flip triggers 26 units out and eases over ~0.65s. A second flip
+         (wall 8+) triggers at 16 and snaps in ~0.35s. Both are timed so the
+         panels are fully settled before the gate is reached even at top speed,
+         so a flip costs reaction time rather than being a coin toss. */
+      const second  = g.flips === 2 && g.flipsLeft === 1;
+      const trigger = second ? 20 : 32;
+      if(g.flipsLeft > 0 && dz < trigger && dz > 4){
+        g.flipsLeft--;
+        g.ease = second ? 14 : 7.5;
+        const xs = g.panels.map(p=>p.tx);
+        xs.unshift(xs.pop());                 // cyclic shift: every lane moves
+        g.panels.forEach((p,i)=>{ p.tx = xs[i]; });
+        burst(0, 4.6, g.z, COL.amber, 22, 10);
+        AUD.flip();
+      }
+      // ease each panel toward its target; hit detection reads the visual x
+      const ease = g.ease || 7.5;
+      for(const p of g.panels){
+        if(Math.abs(p.tx - p.x) > 0.002){
+          p.x += (p.tx - p.x) * Math.min(1, dt*ease);
+          p.mesh.position.x = p.x;
+          p.posts[0].position.x = p.x - p.postOff;
+          p.posts[1].position.x = p.x + p.postOff;
+        }
+      }
+    }
+
+    // Lock-in highlight fades as the run goes on: full guidance through wall 4,
+    // none from wall 7. Late gates have to be read rather than followed.
+    const full = 4 + runUp.scout;
+    const aid = wallNo <= full ? 1 : Math.max(0, 1 - (wallNo - full)/3);
+    let nextGate = null;
+    for(const g of gates) if(!g.done && g.z > pz && (!nextGate || g.z < nextGate.z)) nextGate = g;
+    for(const g of gates){
+      if(g.done) continue;
+      const near = g === nextGate;
+      let lock = g.panels[0], ld = 1e9;
+      for(const p of g.panels){ const d = Math.abs(px-p.x); if(d<ld){ ld=d; lock=p; } }
+      for(const p of g.panels){
+        const on = near && p === lock;
+        const dim = near ? .42 + (1-aid)*.52 : .8;     // others stop dimming
+        p.mesh.material.opacity = on ? 1 : dim;
+        const sc = on ? 1 + (0.07 + Math.sin(clock*9)*.025)*aid : 1;
+        p.mesh.scale.set(sc, sc, 1);
+        for(const post of p.posts)
+          post.material.emissiveIntensity = on ? 1.2 + 3.2*aid : 1.2;
+      }
+    }
+
+    for(const g of gates){
+      if(g.done || prevZ >= g.z || pz < g.z) continue;
+      g.done = true;
+      let chosen = g.panels[0], bd = 1e9;
+      for(const p of g.panels){ const d = Math.abs(px-p.x); if(d<bd){ bd=d; chosen=p; } }
+      applyOp(chosen);
+      for(const p of g.panels) p.mesh.material.opacity = .18;
+      if(state !== S.RUN) break;
+    }
+
+    if(state === S.RUN) for(const h of hazards){
+      if(h.done) continue;
+      h.group.rotation.z = Math.sin(clock*2.2)*.25*h.spin;
+      if(h.drift){                       // sliding bars: dodge has to be timed
+        h.x = h.x0 + Math.sin(clock*1.5 + h.phase) * h.drift;
+        h.group.position.x = h.x;
+      }
+      if(prevZ < h.z && pz >= h.z){
+        h.done = true;
+        if(Math.abs(px-h.x) < h.w/2 + 1.1){
+          const loss = Math.max(1, Math.floor(count*runUp.form));
+          setCount(count-loss, 'bad');
+          floatText('-'+fmt(loss), COL.magenta, h.x, h.z, 3.2);
+          burst(h.x, 1.4, h.z, COL.magenta, 34, 12);
+          shake = .5; AUD.hazard();
+          if(count <= 0 && !tryRevive()) endRun(false);
+        }
+      }
+    }
+
+    if(state === S.RUN) for(const p of packs){
+      if(p.done) continue;
+      const dz = p.z - pz;
+      if(dz < 34) p.z -= 9*dt;
+      if(dz < 1.6){
+        p.done = true;
+        // scales with the crowd so enemies never become irrelevant late in a run
+        const kill = Math.min(count, Math.max(1, Math.floor(count*runUp.guard)));
+        setCount(count-kill, 'bad');
+        floatText('-'+fmt(kill), COL.magenta, p.x, p.z, 3.2);
+        burst(p.x, 1.2, p.z, COL.magenta, 44, 15);
+        burst(px, 1.2, pz, COL.amber, 30, 13);
+        shake = .6; AUD.pack();
+        p.meshes.body.count = 0; p.meshes.head.count = 0;
+        if(count <= 0 && !tryRevive()) endRun(false);
+      } else {
+        drawCrowd(p.meshes, Math.min(MAX_FOE, Math.max(8, Math.round(count*0.25))), p.x, p.z, clock+p.z, true);
+      }
+    }
+
+    if(state === S.RUN && boss && pz >= bossZ - 4.5){
+      state = S.CLASH; clashT = 0;
+      AUD.clashStart();
+      el.boss.classList.add('on');
+      el.swipe.classList.remove('on');
+    }
+  }
+
+  else if(state === S.CLASH){
+    clashT += dt;
+    const rate = Math.max(28, count*1.4);
+    const spend = Math.min(count, rate*dt);
+    setCountQuiet(count - spend);
+    boss.hp -= rate*1.75*dt;
+    el.bossFill.style.width = Math.max(0, (boss.hp/boss.hpMax)*100) + '%';
+    boss.group.position.x = (Math.random()-.5)*.35;
+    boss.wall.material.emissiveIntensity = .3 + Math.random()*.6;
+    shake = .35;
+    if(clashT % .07 < dt)
+      burst((Math.random()-.5)*ROAD_W, 1.6, bossZ-1.6, Math.random()<.5?COL.amber:boss.color, 8, 13);
+    if(boss.hp <= 0){
+      // wall down — keep the crowd, keep going. Build the next stretch now so
+      // it's already standing there when we punch through.
+      setCount(Math.round(count));
+      const wasFinal = boss.isFinal;
+      const survivors = Math.round(count);
+      wallsBroken++;
+      const got = awardCoins(survivors, wasFinal, boss.z);
+      falling = boss; boss = null;
+      state = S.BREAK; breakT = 0;
+      el.boss.classList.remove('on');
+      burst(0,3,falling.z, COL.cyan, 90, 26);
+      burst(0,4,falling.z, falling.color, 60, 22);
+      shake = wasFinal ? 1.8 : 1.2;
+      AUD.wallBreak(wasFinal);
+      if(wasFinal){
+        campaignDone = true;
+        banner('The Citadel falls · +' + fmt(got) + ' coins');
+      } else {
+        banner('Wall ' + wallNo + ' down · ' + fmt(survivors) + ' survived · +' + fmt(got) + ' coins');
+        buildSection();
+        AUD.setLayer(wallNo);   // next stretch is already standing when we punch through
+      }
+    } else if(count <= 0){
+      setCountQuiet(0);
+      endRun(true);
+    }
+  }
+
+  else if(state === S.BREAK){
+    breakT += dt;
+    pz += speed*1.3*dt;
+    if(falling){
+      falling.group.rotation.x = Math.min(1.45, breakT*2.4);
+      falling.group.position.y = -breakT*4.2;
+      falling.wall.material.emissiveIntensity = Math.max(0, .9-breakT);
+      if(breakT < .55 && Math.random() < .7)
+        burst((Math.random()-.5)*ROAD_W, 1.5+Math.random()*5, falling.z, falling.color, 7, 17);
+    }
+    shake = Math.max(shake, .7 - breakT*.6);
+    if(breakT > (campaignDone ? 2.4 : 1.1)){
+      if(campaignDone) finish(); else state = S.RUN;   // no score card mid-run
+    }
+  }
+
+  const showZ = state === S.CLASH ? Math.min(pz + clashT*6, bossZ - 2.6) : pz;
+
+  if(state !== S.MENU){
+    drawCrowd(crowd, count, px, showZ, clock, true);
+    recycleTrack(showZ);
+    prune(showZ);
+  } else {
+    drawCrowd(crowd, 0, 0, 0, clock, false);
+  }
+
+  if(shieldT > 0){
+    shieldT -= dt;
+    if(shieldT <= 0){ shieldT = 0; AUD.shieldDown(); }
+    syncShields();
+  }
+  setProgress();
+  stepZone(dt);
+  syncShieldBtn();
+  syncPauseBtn();
+  syncArmouryBtn();
+  tickCoins(dt);
+  // dome tracks the crowd and shrinks as the shield runs out
+  if(shieldT > 0 && state !== S.MENU){
+    const rad = Math.min(2.55, Math.sqrt(Math.max(1, Math.min(count, MAX_DRAW)))*.62) + 1.5;
+    const frac = shieldT / (SHIELD_BASE + runUp.hold);
+    const pulse = 1 + Math.sin(clock*7)*.03;
+    dome.visible = domeRing.visible = true;
+    dome.position.set(px, 0, -showZ);
+    dome.scale.set(rad*pulse, rad*0.85*pulse, rad*pulse);
+    dome.material.opacity = .10 + .16*frac;
+    domeRing.position.set(px, .06, -showZ);
+    domeRing.scale.set(rad*pulse, rad*pulse, 1);
+    domeRing.material.opacity = .35 + .5*frac;
+  } else if(dome.visible){
+    dome.visible = domeRing.visible = false;
+  }
+
+  stepParticles(dt);
+
+  const radius = Math.min(2.55, Math.sqrt(Math.max(1, Math.min(count, MAX_DRAW)))*.62);
+  const back = 13 + radius*1.9, high = 6.4 + radius*1.5;
+  shake = Math.max(0, shake - dt*2.4);
+  if(state === S.MENU){
+    camera.position.set(Math.sin(clock*.25)*7, 7.5, 14 + Math.cos(clock*.25)*3);
+    camera.lookAt(0, 2.4, -16);
+  } else {
+    camera.position.set(px*.55 + (Math.random()-.5)*shake, high + (Math.random()-.5)*shake, back - showZ);
+    camera.lookAt(px*.3, 2.2, -(showZ+9));
+  }
+  rimA.position.set(-ROAD_W/2-2, 4, -(showZ+12));
+  rimB.position.set(ROAD_W/2+2, 4, -(showZ-4));
+  if(boss && boss.color !== rimB.userData.c){ rimB.color.setHex(boss.color); rimB.userData.c = boss.color; }
+}
+
+/* ============================================================
+   LOOP
+   ============================================================ */
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now-last)/1000);
+  last = now;
+  if(!paused) update(dt);      // frozen: keep drawing the held frame, advance nothing
+  else syncPauseBtn();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+addEventListener('blur', ()=>setPaused(true));
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) setPaused(true); });
+
+for(let i=0;i<FINAL_WALL;i++) el.ticks.appendChild(document.createElement('i'));
+SAVE.load().then(d=>{ bank = d.bank; SH.setAll(d.up); coinShown = bank;
+  el.coins.textContent = fmt(bank); refreshBank(); });
+resize();
+planWallColors();
+buildSection();          // menu backdrop
+requestAnimationFrame(frame);
+
+})();
+</script>
